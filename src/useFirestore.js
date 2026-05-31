@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc,
-  arrayUnion, arrayRemove, addDoc, deleteDoc, serverTimestamp, getDoc,
+  arrayUnion, arrayRemove, addDoc, deleteDoc, serverTimestamp, getDoc, increment,
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -172,12 +172,11 @@ export function useDirectMessages(myUid, friendUid) {
     await addDoc(collection(db, "conversations", convId, "messages"), {
       text, uid: myUid, createdAt: serverTimestamp(), time,
     });
-    // Mettre à jour le preview + incrémenter non-lus pour l'ami
     await setDoc(doc(db, "conversations", convId), {
       lastMessage: text,
       lastTime: time,
       lastSender: myUid,
-      [`unread_${friendUid}`]: (await getDoc(doc(db, "conversations", convId))).data()?.[`unread_${friendUid}`] + 1 || 1,
+      [`unread_${friendUid}`]: increment(1),
     }, { merge: true });
   };
 

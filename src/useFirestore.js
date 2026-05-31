@@ -62,9 +62,18 @@ export function useEvents(user) {
       const now = new Date();
       const list = snap.docs.map(d => {
         const data = { id: d.id, ...d.data() };
-        if (data.dateISO && !data.ended && new Date(data.dateISO) < now) {
-          updateDoc(doc(db, "events", d.id), { ended: true });
-          data.ended = true;
+        if (data.dateISO && !data.started) {
+          const d2 = new Date(data.dateISO);
+          if (data.time) {
+            const [h, m] = data.time.split(":");
+            d2.setHours(Number(h), Number(m), 0, 0);
+          } else {
+            d2.setHours(0, 0, 0, 0);
+          }
+          if (d2 <= now) {
+            updateDoc(doc(db, "events", d.id), { started: true });
+            data.started = true;
+          }
         }
         return data;
       });
@@ -134,6 +143,31 @@ export function useEvents(user) {
   };
 
   return { events, createEvent, updateEvent, endEvent, deleteEvent, requestJoin, acceptRequest, declineRequest, addPhoto, sendAnnouncement };
+}
+
+// ─── useGroupChat ───────────────────────────────────────────────
+export function useGroupChat(eventId) {
+  const [messages, setMessages] = useState([]);
+
+  useEffect(() => {
+    if (!eventId) return;
+    const unsub = onSnapshot(collection(db, "events", eventId, "messages"), snap => {
+      const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      msgs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+      setMessages(msgs);
+    });
+    return unsub;
+  }, [eventId]);
+
+  const sendMessage = async (text, uid, name) => {
+    await addDoc(collection(db, "events", eventId, "messages"), {
+      text, uid, name,
+      createdAt: serverTimestamp(),
+      time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    });
+  };
+
+  return [messages, sendMessage];
 }
 
 // ─── useFriends ────────────────────────────────────────────────

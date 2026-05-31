@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
-import { useProfile, useEvents, useFriends, useUserProfile } from "./useFirestore";
+import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat } from "./useFirestore";
 
 const C = {
   bg: "#0d0d15", surface: "#111118", card: "#18182a", cardBorder: "#28283e",
@@ -442,7 +442,7 @@ const EditProfileScreen = ({ profile, onSave, onBack, user }) => {
   );
 };
 
-const ProfileScreen = ({ events, profile, onEdit, user, myUid }) => {
+const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen }) => {
   const initials = getInitials(profile?.name || user?.displayName);
   const memories = events.filter(e => e.ended && (e.organizer === myUid || (e.participants || []).includes(myUid)));
   const totalCircles = events.filter(e => (e.participants || []).includes(myUid) || e.organizer === myUid).length;
@@ -474,15 +474,16 @@ const ProfileScreen = ({ events, profile, onEdit, user, myUid }) => {
       <div style={s.sectionLabel}>Mes mémoires 📸</div>
       {memories.length === 0 && <div style={{ padding: "20px 16px", fontSize: 12, color: C.textDim, textAlign: "center" }}>Tes souvenirs apparaîtront ici après chaque sortie.</div>}
       {memories.length > 0 && (
-        <div style={{ padding: "8px 12px 20px", display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <div style={{ padding: "8px 16px 24px", display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "flex-start" }}>
           {memories.map(ev => (
-            <div key={ev.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, background: C.card, border: `0.5px solid ${C.cardBorder}`, borderRadius: 20, padding: "12px 16px", minWidth: 100, maxWidth: 130, flex: "0 0 auto", boxShadow: `0 2px 10px rgba(123,111,232,0.08)` }}>
-              <span style={{ fontSize: 28 }}>{ev.emoji || "📅"}</span>
-              <span style={{ fontSize: 11, fontWeight: 600, color: C.text, textAlign: "center", lineHeight: 1.3 }}>{ev.title.replace(/\s*[^\s]+$/, "").trim() || ev.title}</span>
-              <span style={{ fontSize: 9, color: C.textDim, textAlign: "center" }}>{ev.date || formatDateFR(ev.dateISO)}</span>
-              {(ev.photos || []).length > 0 && (
-                <span style={{ fontSize: 9, color: C.accent, fontWeight: 500 }}>📸 {ev.photos.length}</span>
-              )}
+            <div key={ev.id} onClick={() => onOpen(ev)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer" }}>
+              <div style={{ width: 72, height: 72, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, border: `1.5px solid ${C.cardBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, boxShadow: `0 2px 12px rgba(123,111,232,0.15)` }}>
+                {ev.emoji || "📅"}
+              </div>
+              <span style={{ fontSize: 10, fontWeight: 600, color: C.text, textAlign: "center", maxWidth: 72, lineHeight: 1.3, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
+                {ev.title.replace(/\s*\S+$/, "").trim() || ev.title}
+              </span>
+              {(ev.photos || []).length > 0 && <span style={{ fontSize: 9, color: C.accent }}>📸 {ev.photos.length}</span>}
             </div>
           ))}
         </div>
@@ -524,7 +525,43 @@ const UserProfileScreen = ({ uid, onBack, myUid, onAddFriend, friends, events })
   );
 };
 
-const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, showToast }) => {
+const GroupChat = ({ ev, myUid, profile }) => {
+  const [messages, sendMessage] = useGroupChat(ev.id);
+  const [input, setInput] = useState("");
+  const send = () => {
+    if (!input.trim()) return;
+    sendMessage(input.trim(), myUid, profile?.name || "?");
+    setInput("");
+  };
+  return (
+    <div style={{ background: "#0f0f1e", border: `0.5px solid ${C.cardBorder}`, borderRadius: 14, overflow: "hidden", marginBottom: 12 }}>
+      <div style={{ padding: "10px 14px", borderBottom: `0.5px solid ${C.divider}`, fontSize: 11, fontWeight: 700, color: C.accent, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+        💬 Groupe · {(ev.participants || []).length} membres
+      </div>
+      <div style={{ maxHeight: 260, overflowY: "auto", padding: "10px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
+        {messages.length === 0 && <div style={{ textAlign: "center", color: C.textDim, fontSize: 12, padding: "16px 0" }}>Le cercle a commencé ! Dites bonjour 👋</div>}
+        {messages.map(msg => {
+          const isMe = msg.uid === myUid;
+          return (
+            <div key={msg.id} style={{ display: "flex", justifyContent: isMe ? "flex-end" : "flex-start", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start" }}>
+              {!isMe && <span style={{ fontSize: 9, color: C.textDim, marginBottom: 2, marginLeft: 4 }}>{msg.name}</span>}
+              <div style={{ maxWidth: "78%", padding: "8px 12px", borderRadius: isMe ? "14px 14px 4px 14px" : "14px 14px 14px 4px", background: isMe ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.card, border: isMe ? "none" : `0.5px solid ${C.cardBorder}`, color: isMe ? "#fff" : C.text, fontSize: 13, lineHeight: 1.5 }}>
+                {msg.text}
+                <div style={{ fontSize: 9, color: isMe ? "rgba(255,255,255,0.6)" : C.textDim, marginTop: 2, textAlign: "right" }}>{msg.time}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ padding: "8px 12px 10px", borderTop: `0.5px solid ${C.divider}`, display: "flex", gap: 8 }}>
+        <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder="Message au groupe..." style={{ flex: 1, background: "#141422", border: `0.5px solid ${C.cardBorder}`, borderRadius: 20, padding: "8px 14px", fontSize: 13, color: C.text, outline: "none" }} />
+        <button onClick={send} style={{ background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, border: "none", borderRadius: "50%", width: 36, height: 36, fontSize: 16, cursor: "pointer", flexShrink: 0 }}>↑</button>
+      </div>
+    </div>
+  );
+};
+
+const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, showToast, profile }) => {
   const participants = ev.participants || [];
   const requests = ev.requests || [];
   const photos = ev.photos || [];
@@ -535,6 +572,13 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
   const isOrganizer = ev.organizer === myUid;
   const [uploading, setUploading] = useState(false);
   const [annText, setAnnText] = useState("");
+
+  const hasStarted = (() => {
+    if (!ev.dateISO) return false;
+    const d = new Date(ev.dateISO);
+    if (ev.time) { const [h, m] = ev.time.split(":"); d.setHours(Number(h), Number(m)); }
+    return d <= new Date();
+  })();
 
   const handlePhotoUpload = e => {
     const file = e.target.files[0]; if (!file) return;
@@ -680,10 +724,13 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
               ))}
             </div>
           )}
-          <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#141420", border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
-            <span style={{ fontSize: 20 }}>🔒</span>
-            <div style={{ fontSize: 11, color: C.textDim, lineHeight: 1.6 }}>Discussion disponible <span style={{ color: C.accentLight, fontWeight: 500 }}>après la sortie</span>.<br />Souvenirs · photos · moments.</div>
-          </div>
+          {hasStarted && (isParticipant || isOrganizer)
+            ? <GroupChat ev={ev} myUid={myUid} profile={profile} />
+            : <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#141420", border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
+                <span style={{ fontSize: 20 }}>🔒</span>
+                <div style={{ fontSize: 11, color: C.textDim, lineHeight: 1.6 }}>Discussion disponible <span style={{ color: C.accentLight, fontWeight: 500 }}>au début de la sortie</span>.<br />Souvenirs · photos · moments.</div>
+              </div>
+          }
           {!isOrganizer && !isParticipant && !hasRequested && !isFull && (
             <Btn onClick={async () => { await onAction("request", ev.id, myUid); showToast("✅ Demande envoyée !"); }}>
               Rejoindre · {ev.maxSpots - participants.length} place{ev.maxSpots - participants.length > 1 ? "s" : ""}
@@ -776,7 +823,7 @@ export default function App({ user }) {
         : tab === "userprofile" && viewingUid
         ? <UserProfileScreen uid={viewingUid} onBack={() => { goBack(); setViewingUid(null); }} myUid={user.uid} onAddFriend={addFriend} friends={friends} events={events} />
         : tab === "detail" && selectedEvent
-        ? <EventDetail ev={selectedEvent} onBack={() => { goBack(); setSelected(null); }} onAction={handleAction} myUid={user.uid} onViewProfile={viewProfile} showToast={showToast}
+        ? <EventDetail ev={selectedEvent} onBack={() => { goBack(); setSelected(null); }} onAction={handleAction} myUid={user.uid} onViewProfile={viewProfile} showToast={showToast} profile={profile}
             onManage={ev => { setManagingEv(ev); navigate("manage"); }} />
         : tab === "create"
         ? <CreateScreen onCreate={createEvent} onBack={() => setTab("feed")} />
@@ -784,7 +831,7 @@ export default function App({ user }) {
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
           {tab === "friends" && <FriendsScreen onOpenConv={openConv} messages={messages} friends={friends} onAddFriend={addFriend} />}
-          {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} />}
+          {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}
     </div>

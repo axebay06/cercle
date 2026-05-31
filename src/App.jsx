@@ -473,14 +473,20 @@ const ProfileScreen = ({ events, profile, onEdit, user, myUid }) => {
       <div style={s.divider} />
       <div style={s.sectionLabel}>Mes mémoires 📸</div>
       {memories.length === 0 && <div style={{ padding: "20px 16px", fontSize: 12, color: C.textDim, textAlign: "center" }}>Tes souvenirs apparaîtront ici après chaque sortie.</div>}
-      {memories.map(ev => (
-        <div key={ev.id} style={{ margin: "8px 12px", borderRadius: 14, background: C.card, border: `0.5px solid ${C.cardBorder}`, padding: 14 }}>
-          <div style={{ fontSize: 24, marginBottom: 6 }}>{ev.emoji}</div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{ev.title}</div>
-          <div style={{ fontSize: 11, color: C.textDim, marginTop: 3 }}>{ev.date || formatDateFR(ev.dateISO)} · {(ev.participants || []).length} personnes</div>
-          {(ev.photos || []).length > 0 && <div style={{ fontSize: 11, color: C.accent, marginTop: 5 }}>📸 {ev.photos.length} souvenir{ev.photos.length > 1 ? "s" : ""}</div>}
+      {memories.length > 0 && (
+        <div style={{ padding: "8px 12px 20px", display: "flex", flexWrap: "wrap", gap: 10 }}>
+          {memories.map(ev => (
+            <div key={ev.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, background: C.card, border: `0.5px solid ${C.cardBorder}`, borderRadius: 20, padding: "12px 16px", minWidth: 100, maxWidth: 130, flex: "0 0 auto", boxShadow: `0 2px 10px rgba(123,111,232,0.08)` }}>
+              <span style={{ fontSize: 28 }}>{ev.emoji || "📅"}</span>
+              <span style={{ fontSize: 11, fontWeight: 600, color: C.text, textAlign: "center", lineHeight: 1.3 }}>{ev.title.replace(/\s*[^\s]+$/, "").trim() || ev.title}</span>
+              <span style={{ fontSize: 9, color: C.textDim, textAlign: "center" }}>{ev.date || formatDateFR(ev.dateISO)}</span>
+              {(ev.photos || []).length > 0 && (
+                <span style={{ fontSize: 9, color: C.accent, fontWeight: 500 }}>📸 {ev.photos.length}</span>
+              )}
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 };

@@ -458,7 +458,7 @@ const EditProfileScreen = ({ profile, onSave, onBack, user }) => {
   );
 };
 
-const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen }) => {
+const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends }) => {
   const initials = getInitials(profile?.name || user?.displayName);
   const memories = events.filter(e => e.ended && (e.organizer === myUid || (e.participants || []).includes(myUid)));
   const totalCircles = events.filter(e => (e.participants || []).includes(myUid) || e.organizer === myUid).length;
@@ -473,7 +473,7 @@ const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen }) => {
           {profile?.city && <div style={{ fontSize: 12, color: C.textDim }}>📍 {profile.city}</div>}
           {profile?.bio && <div style={{ fontSize: 12, color: C.textMuted, textAlign: "center", maxWidth: 260, lineHeight: 1.6 }}>{profile.bio}</div>}
           <div style={{ display: "flex", gap: 32, marginTop: 4 }}>
-            {[[totalCircles.toString(), "Cercles"], [memories.length.toString(), "Mémoires"]].map(([n, l]) => (
+            {[[totalCircles.toString(), "Cercles"], [memories.length.toString(), "Mémoires"], [friends.length.toString(), "Amis"]].map(([n, l]) => (
               <div key={l} style={{ textAlign: "center" }}>
                 <div style={{ fontSize: 20, fontWeight: 700, background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{n}</div>
                 <div style={{ fontSize: 11, color: C.textDim }}>{l}</div>
@@ -835,7 +835,7 @@ export default function App({ user }) {
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
           {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} />}
-          {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} />}
+          {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}
     </div>

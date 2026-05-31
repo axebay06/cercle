@@ -370,7 +370,7 @@ const FriendsScreen = ({ onOpenConv, friends, onAddFriend, myUid }) => {
   );
 };
 
-const ConversationScreen = ({ friendId, friendName, onBack, myUid, onViewProfile }) => {
+const ConversationScreen = ({ friendId, friendName, friendPhoto, onBack, myUid, onViewProfile }) => {
   const [messages, sendMessage] = useDirectMessages(myUid, friendId);
   const [input, setInput] = useState("");
   const send = () => { if (!input.trim()) return; sendMessage(input.trim()); setInput(""); };
@@ -378,7 +378,9 @@ const ConversationScreen = ({ friendId, friendName, onBack, myUid, onViewProfile
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       <div style={s.header}>
         <button onClick={onBack} style={{ background: "none", border: "none", color: C.accent, fontSize: 18, cursor: "pointer" }}>←</button>
-        <div style={{ width: 32, height: 32, borderRadius: "50%", background: C.accentDim, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, color: C.accent }}>{getInitials(friendName)}</div>
+        {friendPhoto
+          ? <img src={friendPhoto} alt="" style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.accent}` }} />
+          : <div style={{ width: 34, height: 34, borderRadius: "50%", background: C.accentDim, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, color: C.accent }}>{getInitials(friendName)}</div>}
         <div style={{ flex: 1 }} onClick={() => onViewProfile(friendId)}>
           <div style={{ fontSize: 13, fontWeight: 600, color: C.text, cursor: "pointer" }}>{friendName || friendId}</div>
           <div style={{ fontSize: 10, color: C.success }}>● Dans ton cercle</div>
@@ -821,7 +823,7 @@ export default function App({ user }) {
       {tab === "manage" && managingEv
         ? <ManageCircleScreen ev={managingEv} onBack={() => { setManagingEv(null); goBack(); }} onUpdate={updateEvent} onEnd={async (id) => { await endEvent(id); setTab("feed"); setSelected(null); }} onDelete={async (id) => { await deleteEvent(id); setTab("feed"); setSelected(null); }} showToast={showToast} />
         : tab === "conv" && activeConv
-        ? <ConversationScreen friendId={activeConv} friendName={activeFriend?.name} onBack={() => { goBack(); setActiveConv(null); setActiveFriend(null); }} myUid={user.uid} onViewProfile={viewProfile} />
+        ? <ConversationScreen friendId={activeConv} friendName={activeFriend?.name} friendPhoto={activeFriend?.photo} onBack={() => { goBack(); setActiveConv(null); setActiveFriend(null); }} myUid={user.uid} onViewProfile={viewProfile} />
         : tab === "editprofile"
         ? <EditProfileScreen profile={profile} onSave={saveProfile} onBack={goBack} user={user} />
         : tab === "userprofile" && viewingUid

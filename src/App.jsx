@@ -326,7 +326,11 @@ const FriendsScreen = ({ onOpenConv, friends, onAddFriend, myUid }) => {
     <div style={{ ...s.header, justifyContent: "space-between" }}><Logo /><span style={{ fontSize: 11, color: C.textDim }}>Messages</span></div>
     {friends.length > 0 && <>
       <div style={s.sectionLabel}>Amis · {friends.length}</div>
-      {friends.map(friend => {
+      {[...friends].sort((a, b) => {
+        const ta = previews[a.uid]?.lastTimestamp?.seconds || 0;
+        const tb = previews[b.uid]?.lastTimestamp?.seconds || 0;
+        return tb - ta;
+      }).map(friend => {
         const preview = previews[friend.uid];
         const unread = preview?.[`unread_${myUid}`] || 0;
         const lastMsg = preview?.lastMessage;

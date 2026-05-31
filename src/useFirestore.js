@@ -176,6 +176,7 @@ export function useDirectMessages(myUid, friendUid) {
       lastMessage: text,
       lastTime: time,
       lastSender: myUid,
+      lastTimestamp: serverTimestamp(),
       [`unread_${friendUid}`]: increment(1),
     }, { merge: true });
   };

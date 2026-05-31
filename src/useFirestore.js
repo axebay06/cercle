@@ -156,6 +156,8 @@ export function useDirectMessages(myUid, friendUid) {
 
   useEffect(() => {
     if (!convId) return;
+    // Marquer comme lu à l'ouverture
+    setDoc(doc(db, "conversations", convId), { [`unread_${myUid}`]: 0 }, { merge: true });
     const unsub = onSnapshot(collection(db, "conversations", convId, "messages"), snap => {
       const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       msgs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
@@ -166,15 +168,40 @@ export function useDirectMessages(myUid, friendUid) {
 
   const sendMessage = async (text) => {
     if (!convId) return;
+    const time = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     await addDoc(collection(db, "conversations", convId, "messages"), {
-      text,
-      uid: myUid,
-      createdAt: serverTimestamp(),
-      time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+      text, uid: myUid, createdAt: serverTimestamp(), time,
     });
+    // Mettre à jour le preview + incrémenter non-lus pour l'ami
+    await setDoc(doc(db, "conversations", convId), {
+      lastMessage: text,
+      lastTime: time,
+      lastSender: myUid,
+      [`unread_${friendUid}`]: (await getDoc(doc(db, "conversations", convId))).data()?.[`unread_${friendUid}`] + 1 || 1,
+    }, { merge: true });
   };
 
   return [messages, sendMessage];
+}
+
+// ─── useConversationPreviews ────────────────────────────────────
+export function useConversationPreviews(myUid, friendUids) {
+  const [previews, setPreviews] = useState({});
+
+  useEffect(() => {
+    if (!myUid || !friendUids?.length) return;
+    const unsubs = friendUids.map(fuid => {
+      const convId = [myUid, fuid].sort().join("_");
+      return onSnapshot(doc(db, "conversations", convId), snap => {
+        if (snap.exists()) {
+          setPreviews(prev => ({ ...prev, [fuid]: snap.data() }));
+        }
+      });
+    });
+    return () => unsubs.forEach(u => u());
+  }, [myUid, friendUids?.join(",")]);
+
+  return previews;
 }
 
 // ─── useGroupChat ───────────────────────────────────────────────

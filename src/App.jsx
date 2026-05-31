@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
-import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages } from "./useFirestore";
+import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews } from "./useFirestore";
 
 const C = {
   bg: "#0d0d15", surface: "#111118", card: "#18182a", cardBorder: "#28283e",
@@ -319,22 +319,37 @@ const SUGGESTED = [
   { id: "ines", name: "Inès B.", initials: "IB", color: "#c47ab8", bg: "#2a1a2a", mutuals: 2 },
 ];
 
-const FriendsScreen = ({ onOpenConv, friends, onAddFriend }) => (
+const FriendsScreen = ({ onOpenConv, friends, onAddFriend, myUid }) => {
+  const previews = useConversationPreviews(myUid, friends.map(f => f.uid));
+  return (
   <div style={{ flex: 1, overflowY: "auto" }}>
     <div style={{ ...s.header, justifyContent: "space-between" }}><Logo /><span style={{ fontSize: 11, color: C.textDim }}>Messages</span></div>
     {friends.length > 0 && <>
       <div style={s.sectionLabel}>Amis · {friends.length}</div>
-      {friends.map(friend => (
-          <div key={friend.uid} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer" }}>
-            {friend.photo
-              ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.cardBorder}` }} />
-              : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600 }}>{getInitials(friend.name)}</div>}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{friend.name || friend.uid}</div>
-              <div style={{ fontSize: 11, color: C.textDim }}>Commencer une conversation</div>
+      {friends.map(friend => {
+        const preview = previews[friend.uid];
+        const unread = preview?.[`unread_${myUid}`] || 0;
+        const lastMsg = preview?.lastMessage;
+        const lastTime = preview?.lastTime;
+        const isMe = preview?.lastSender === myUid;
+        return (
+          <div key={friend.uid} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer", background: unread > 0 ? "#13132a" : "transparent" }}>
+            <div style={{ position: "relative" }}>
+              {friend.photo
+                ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${unread > 0 ? C.accent : C.cardBorder}` }} />
+                : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600, border: `1.5px solid ${unread > 0 ? C.accent : "transparent"}` }}>{getInitials(friend.name)}</div>}
+              {unread > 0 && <div style={{ position: "absolute", top: -2, right: -2, width: 18, height: 18, borderRadius: "50%", background: C.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{unread > 9 ? "9+" : unread}</div>}
             </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 13, fontWeight: unread > 0 ? 700 : 600, color: C.text }}>{friend.name || friend.uid}</div>
+              <div style={{ fontSize: 11, color: unread > 0 ? C.accentLight : C.textDim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: unread > 0 ? 600 : 400 }}>
+                {lastMsg ? (isMe ? `Toi : ${lastMsg}` : lastMsg) : "Commencer une conversation"}
+              </div>
+            </div>
+            {lastTime && <span style={{ fontSize: 10, color: unread > 0 ? C.accent : C.textDim, flexShrink: 0 }}>{lastTime}</span>}
           </div>
-      ))}
+        );
+      })}
     </>}
     <div style={{ ...s.sectionLabel, color: C.textDim }}>Suggestions</div>
     {SUGGESTED.filter(su => !friends.find(f => f.uid === su.id)).map(u => (
@@ -348,7 +363,8 @@ const FriendsScreen = ({ onOpenConv, friends, onAddFriend }) => (
       </div>
     ))}
   </div>
-);
+  );
+};
 
 const ConversationScreen = ({ friendId, friendName, onBack, myUid }) => {
   const [messages, sendMessage] = useDirectMessages(myUid, friendId);
@@ -814,7 +830,7 @@ export default function App({ user }) {
         : <>
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
-          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} />}
+          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} />}
           {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}

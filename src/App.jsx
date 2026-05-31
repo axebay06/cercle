@@ -313,11 +313,6 @@ const CreateScreen = ({ onCreate, onBack }) => {
   );
 };
 
-const SUGGESTED = [
-  { id: "camille", name: "Camille R.", initials: "CR", color: "#e8a84a", bg: "#2a2010", mutuals: 4 },
-  { id: "theo", name: "Théo M.", initials: "TM", color: "#5aaa7a", bg: "#1a2a1e", mutuals: 3 },
-  { id: "ines", name: "Inès B.", initials: "IB", color: "#c47ab8", bg: "#2a1a2a", mutuals: 2 },
-];
 
 const FriendsScreen = ({ onOpenConv, friends, onAddFriend, myUid }) => {
   const previews = useConversationPreviews(myUid, friends.map(f => f.uid));
@@ -355,17 +350,6 @@ const FriendsScreen = ({ onOpenConv, friends, onAddFriend, myUid }) => {
         );
       })}
     </>}
-    <div style={{ ...s.sectionLabel, color: C.textDim }}>Suggestions</div>
-    {SUGGESTED.filter(su => !friends.find(f => f.uid === su.id)).map(u => (
-      <div key={u.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}` }}>
-        <div style={{ width: 44, height: 44, borderRadius: "50%", background: u.bg, color: u.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600 }}>{u.initials}</div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 500, color: C.text }}>{u.name}</div>
-          <div style={{ fontSize: 11, color: C.textDim }}>{u.mutuals} ami{u.mutuals > 1 ? "s" : ""} en commun</div>
-        </div>
-        <button onClick={() => onAddFriend(u.id)} style={{ background: C.accentDim, color: C.accentLight, border: `0.5px solid #2e2e4e`, borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>+ Ajouter</button>
-      </div>
-    ))}
   </div>
   );
 };

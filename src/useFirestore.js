@@ -99,6 +99,7 @@ export function useEvents(user) {
       requests: [],
       photos: [],
       announcements: [],
+      started: false,
       ended: false,
       createdAt: serverTimestamp(),
     });

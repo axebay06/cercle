@@ -573,12 +573,6 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
   const [uploading, setUploading] = useState(false);
   const [annText, setAnnText] = useState("");
 
-  const hasStarted = (() => {
-    if (!ev.dateISO) return false;
-    const d = new Date(ev.dateISO);
-    if (ev.time) { const [h, m] = ev.time.split(":"); d.setHours(Number(h), Number(m)); }
-    return d <= new Date();
-  })();
 
   const handlePhotoUpload = e => {
     const file = e.target.files[0]; if (!file) return;
@@ -682,7 +676,8 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
 
       {ev.ended ? (
         <div style={{ padding: "12px 16px" }}>
-          <div style={{ fontSize: 11, color: C.accent, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>Souvenirs 📸</div>
+          <GroupChat ev={ev} myUid={myUid} profile={profile} />
+          <div style={{ fontSize: 11, color: C.accent, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12, marginTop: 8 }}>Souvenirs 📸</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             {photos.map((p, i) => (
               <div key={i} style={{ borderRadius: 12, overflow: "hidden", aspectRatio: "1", background: C.card, border: `0.5px solid ${C.cardBorder}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -724,7 +719,7 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
               ))}
             </div>
           )}
-          {hasStarted && (isParticipant || isOrganizer)
+          {(ev.started || ev.ended) && (isParticipant || isOrganizer)
             ? <GroupChat ev={ev} myUid={myUid} profile={profile} />
             : <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#141420", border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
                 <span style={{ fontSize: 20 }}>🔒</span>

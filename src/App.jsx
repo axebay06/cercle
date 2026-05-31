@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
-import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat } from "./useFirestore";
+import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages } from "./useFirestore";
 
 const C = {
   bg: "#0d0d15", surface: "#111118", card: "#18182a", cardBorder: "#28283e",
@@ -319,27 +319,22 @@ const SUGGESTED = [
   { id: "ines", name: "Inès B.", initials: "IB", color: "#c47ab8", bg: "#2a1a2a", mutuals: 2 },
 ];
 
-const FriendsScreen = ({ onOpenConv, messages, friends, onAddFriend }) => (
+const FriendsScreen = ({ onOpenConv, friends, onAddFriend }) => (
   <div style={{ flex: 1, overflowY: "auto" }}>
     <div style={{ ...s.header, justifyContent: "space-between" }}><Logo /><span style={{ fontSize: 11, color: C.textDim }}>Messages</span></div>
     {friends.length > 0 && <>
       <div style={s.sectionLabel}>Amis · {friends.length}</div>
-      {friends.map(friend => {
-        const msgs = messages[friend.uid] || [];
-        const last = msgs[msgs.length - 1];
-        return (
+      {friends.map(friend => (
           <div key={friend.uid} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer" }}>
             {friend.photo
               ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.cardBorder}` }} />
               : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600 }}>{getInitials(friend.name)}</div>}
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{friend.name || friend.uid}</div>
-              <div style={{ fontSize: 11, color: C.textDim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{last ? (last.from === "me" ? `Toi : ${last.text}` : last.text) : "Commencer une conversation"}</div>
+              <div style={{ fontSize: 11, color: C.textDim }}>Commencer une conversation</div>
             </div>
-            {last && <span style={{ fontSize: 10, color: C.textDim }}>{last.time}</span>}
           </div>
-        );
-      })}
+      ))}
     </>}
     <div style={{ ...s.sectionLabel, color: C.textDim }}>Suggestions</div>
     {SUGGESTED.filter(su => !friends.find(f => f.uid === su.id)).map(u => (
@@ -355,9 +350,10 @@ const FriendsScreen = ({ onOpenConv, messages, friends, onAddFriend }) => (
   </div>
 );
 
-const ConversationScreen = ({ friendId, friendName, onBack, messages, onSend }) => {
+const ConversationScreen = ({ friendId, friendName, onBack, myUid }) => {
+  const [messages, sendMessage] = useDirectMessages(myUid, friendId);
   const [input, setInput] = useState("");
-  const send = () => { if (!input.trim()) return; onSend(friendId, input.trim()); setInput(""); };
+  const send = () => { if (!input.trim()) return; sendMessage(input.trim()); setInput(""); };
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       <div style={s.header}>
@@ -370,10 +366,10 @@ const ConversationScreen = ({ friendId, friendName, onBack, messages, onSend }) 
       </div>
       <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8, background: C.bg }}>
         {messages.length === 0 && <div style={{ textAlign: "center", color: C.textDim, fontSize: 12, marginTop: 60 }}>Début de la conversation 👋</div>}
-        {messages.map((msg, i) => {
-          const isMe = msg.from === "me";
+        {messages.map(msg => {
+          const isMe = msg.uid === myUid;
           return (
-            <div key={i} style={{ display: "flex", justifyContent: isMe ? "flex-end" : "flex-start" }}>
+            <div key={msg.id} style={{ display: "flex", justifyContent: isMe ? "flex-end" : "flex-start" }}>
               <div style={{ maxWidth: "75%", padding: "9px 13px", borderRadius: isMe ? "16px 16px 4px 16px" : "16px 16px 16px 4px", background: isMe ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.card, border: isMe ? "none" : `0.5px solid ${C.cardBorder}`, color: isMe ? "#fff" : C.text, fontSize: 13, lineHeight: 1.5 }}>
                 {msg.text}
                 <div style={{ fontSize: 9, color: isMe ? "rgba(255,255,255,0.6)" : C.textDim, marginTop: 3, textAlign: "right" }}>{msg.time}</div>
@@ -751,7 +747,6 @@ export default function App({ user }) {
   const [selected, setSelected] = useState(null);
   const [activeConv, setActiveConv] = useState(null);
   const [activeFriend, setActiveFriend] = useState(null);
-  const [messages, setMessages] = useState({});
   const [viewingUid, setViewingUid] = useState(null);
   const [managingEv, setManagingEv] = useState(null);
   const [showNotifs, setShowNotifs] = useState(false);
@@ -775,12 +770,6 @@ export default function App({ user }) {
     if (type === "decline") await declineRequest(evId, payload);
     if (type === "photo") await addPhoto(evId, payload);
     if (type === "announce") await sendAnnouncement(evId, payload);
-  };
-
-  const handleSend = (friendId, text) => {
-    const now = new Date();
-    const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`;
-    setMessages(prev => ({ ...prev, [friendId]: [...(prev[friendId] || []), { from: "me", text, time }] }));
   };
 
   const openConv = (uid) => {
@@ -812,7 +801,7 @@ export default function App({ user }) {
       {tab === "manage" && managingEv
         ? <ManageCircleScreen ev={managingEv} onBack={() => { setManagingEv(null); goBack(); }} onUpdate={updateEvent} onEnd={async (id) => { await endEvent(id); setTab("feed"); setSelected(null); }} onDelete={async (id) => { await deleteEvent(id); setTab("feed"); setSelected(null); }} showToast={showToast} />
         : tab === "conv" && activeConv
-        ? <ConversationScreen friendId={activeConv} friendName={activeFriend?.name} onBack={() => { goBack(); setActiveConv(null); setActiveFriend(null); }} messages={messages[activeConv] || []} onSend={handleSend} />
+        ? <ConversationScreen friendId={activeConv} friendName={activeFriend?.name} onBack={() => { goBack(); setActiveConv(null); setActiveFriend(null); }} myUid={user.uid} />
         : tab === "editprofile"
         ? <EditProfileScreen profile={profile} onSave={saveProfile} onBack={goBack} user={user} />
         : tab === "userprofile" && viewingUid
@@ -825,7 +814,7 @@ export default function App({ user }) {
         : <>
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
-          {tab === "friends" && <FriendsScreen onOpenConv={openConv} messages={messages} friends={friends} onAddFriend={addFriend} />}
+          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} />}
           {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}

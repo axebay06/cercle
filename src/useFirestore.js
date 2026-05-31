@@ -146,6 +146,37 @@ export function useEvents(user) {
   return { events, createEvent, updateEvent, endEvent, deleteEvent, requestJoin, acceptRequest, declineRequest, addPhoto, sendAnnouncement };
 }
 
+// ─── useDirectMessages ─────────────────────────────────────────
+export function useDirectMessages(myUid, friendUid) {
+  const [messages, setMessages] = useState([]);
+
+  const convId = myUid && friendUid
+    ? [myUid, friendUid].sort().join("_")
+    : null;
+
+  useEffect(() => {
+    if (!convId) return;
+    const unsub = onSnapshot(collection(db, "conversations", convId, "messages"), snap => {
+      const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      msgs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+      setMessages(msgs);
+    });
+    return unsub;
+  }, [convId]);
+
+  const sendMessage = async (text) => {
+    if (!convId) return;
+    await addDoc(collection(db, "conversations", convId, "messages"), {
+      text,
+      uid: myUid,
+      createdAt: serverTimestamp(),
+      time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    });
+  };
+
+  return [messages, sendMessage];
+}
+
 // ─── useGroupChat ───────────────────────────────────────────────
 export function useGroupChat(eventId) {
   const [messages, setMessages] = useState([]);

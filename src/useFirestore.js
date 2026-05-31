@@ -35,6 +35,23 @@ export function useProfile(user) {
   return [profile, saveProfile];
 }
 
+// ─── useProfiles (plusieurs uids) ──────────────────────────────
+export function useProfiles(uids) {
+  const [profiles, setProfiles] = useState({});
+
+  useEffect(() => {
+    if (!uids?.length) return;
+    const unsubs = uids.map(uid =>
+      onSnapshot(doc(db, "users", uid), snap => {
+        if (snap.exists()) setProfiles(prev => ({ ...prev, [uid]: snap.data() }));
+      })
+    );
+    return () => unsubs.forEach(u => u());
+  }, [uids?.join(",")]);
+
+  return profiles;
+}
+
 // ─── useUserProfile ────────────────────────────────────────────
 export function useUserProfile(uid) {
   const [profile, setProfile] = useState(null);

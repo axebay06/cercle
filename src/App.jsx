@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
-import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews } from "./useFirestore";
+import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews, useProfiles } from "./useFirestore";
 
 const C = {
   bg: "#0d0d15", surface: "#111118", card: "#18182a", cardBorder: "#28283e",
@@ -574,6 +574,7 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
   const isOrganizer = ev.organizer === myUid;
   const [uploading, setUploading] = useState(false);
   const [annText, setAnnText] = useState("");
+  const participantProfiles = useProfiles(participants);
 
 
   const handlePhotoUpload = e => {
@@ -641,15 +642,26 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
 
       <div style={{ padding: "12px 16px 8px" }}>
         <div style={{ fontSize: 11, color: C.textDim, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>Dans le cercle</div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {participants.map(pid => (
-            <div key={pid} onClick={() => pid !== myUid && onViewProfile(pid)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, cursor: pid !== myUid ? "pointer" : "default" }}>
-              <div style={{ width: 46, height: 46, borderRadius: "50%", background: pid === myUid ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.accentDim, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600, border: pid === ev.organizer ? `2px solid ${C.accent}` : "none" }}>
-                {pid === myUid ? "Toi" : pid.slice(0, 2).toUpperCase()}
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          {participants.map(pid => {
+            const p = participantProfiles[pid];
+            const isMe = pid === myUid;
+            const isOrga = pid === ev.organizer;
+            const name = isMe ? "Toi" : (p?.name || pid.slice(0, 2).toUpperCase());
+            return (
+              <div key={pid} onClick={() => !isMe && onViewProfile(pid)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, cursor: !isMe ? "pointer" : "default" }}>
+                <div style={{ position: "relative" }}>
+                  {p?.photo
+                    ? <img src={p.photo} alt="" style={{ width: 46, height: 46, borderRadius: "50%", objectFit: "cover", border: `2px solid ${isOrga ? C.accent : isMe ? C.gradEnd : C.cardBorder}` }} />
+                    : <div style={{ width: 46, height: 46, borderRadius: "50%", background: isMe ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.accentDim, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600, border: `2px solid ${isOrga ? C.accent : "transparent"}` }}>
+                        {isMe ? getInitials(p?.name || "Toi") : getInitials(p?.name || pid)}
+                      </div>}
+                  {isOrga && <div style={{ position: "absolute", bottom: -2, right: -2, fontSize: 10, background: C.accent, borderRadius: "50%", width: 16, height: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>★</div>}
+                </div>
+                <span style={{ fontSize: 9, color: C.textDim, maxWidth: 50, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
               </div>
-              <span style={{ fontSize: 9, color: C.textDim }}>{pid === ev.organizer ? "Orga" : pid === myUid ? "Toi" : "Membre"}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

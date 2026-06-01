@@ -1,26 +1,79 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
 import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews, useProfiles, useSearchUsers } from "./useFirestore";
 
-const C = {
-  bg: "#0d0d15", surface: "#111118", card: "#18182a", cardBorder: "#28283e",
-  accent: "#7b6fe8", accentLight: "#8b7ef8", accentDim: "#1e1e40",
-  gradStart: "#7b6fe8", gradEnd: "#a78bfa",
-  text: "#e0dff5", textMuted: "#a0a0c0", textDim: "#5a5a7a",
-  danger: "#c47a6a", dangerDim: "#2a1a1a",
-  success: "#5a9a8a", successDim: "#1a2020",
-  navBg: "#0c0c14", divider: "#1e1e2e",
+const THEMES = {
+  actuel: {
+    bg: "#0d0d15", surface: "#111118", card: "#18182a", cardBorder: "#28283e",
+    accent: "#7b6fe8", accentLight: "#8b7ef8", accentDim: "#1e1e40",
+    gradStart: "#7b6fe8", gradEnd: "#a78bfa",
+    text: "#e0dff5", textMuted: "#a0a0c0", textDim: "#5a5a7a",
+    danger: "#c47a6a", dangerDim: "#2a1a1a",
+    success: "#5a9a8a", successDim: "#1a2020",
+    navBg: "#0c0c14", divider: "#1e1e2e",
+    font: "'Inter', -apple-system, sans-serif", fontMono: "'Inter', sans-serif",
+  },
+  sombre: {
+    bg: "#0D0D15", surface: "#141422", card: "#1C1C2A", cardBorder: "#2A2A3E",
+    accent: "#7C6CF2", accentLight: "#A78BFA", accentDim: "#1E1A3A",
+    gradStart: "#7C6CF2", gradEnd: "#A78BFA",
+    text: "#EDEBFF", textMuted: "#A0A0C0", textDim: "#5A5A7A",
+    danger: "#c47a6a", dangerDim: "#2a1a1a",
+    success: "#5a9a8a", successDim: "#1a2020",
+    navBg: "#0D0D15", divider: "#1E1E2E",
+    font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
+  },
+  noir: {
+    bg: "#000000", surface: "#080808", card: "#111111", cardBorder: "#222222",
+    accent: "#7C6CF2", accentLight: "#A78BFA", accentDim: "#1A1230",
+    gradStart: "#7C6CF2", gradEnd: "#A78BFA",
+    text: "#FFFFFF", textMuted: "#888888", textDim: "#444444",
+    danger: "#e05555", dangerDim: "#1a0808",
+    success: "#5a9a8a", successDim: "#081a14",
+    navBg: "#000000", divider: "#181818",
+    font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
+  },
+  blanc: {
+    bg: "#F0F0FA", surface: "#FFFFFF", card: "#F5F4FF", cardBorder: "#E0DEFF",
+    accent: "#7C6CF2", accentLight: "#5B4ED4", accentDim: "#EDE9FF",
+    gradStart: "#7C6CF2", gradEnd: "#A78BFA",
+    text: "#1A1A2E", textMuted: "#5A5A7A", textDim: "#9090B0",
+    danger: "#c04040", dangerDim: "#FFE8E8",
+    success: "#2a8a6a", successDim: "#E0F5EE",
+    navBg: "#FFFFFF", divider: "#E8E8F5",
+    font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
+  },
 };
 
-const s = {
-  app: { maxWidth: 430, margin: "0 auto", background: C.surface, minHeight: "100vh", display: "flex", flexDirection: "column", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", color: C.text },
-  card: { margin: "8px 12px", borderRadius: 16, background: C.card, border: `0.5px solid ${C.cardBorder}`, padding: 14, cursor: "pointer", transition: "transform 0.15s, box-shadow 0.15s" },
-  header: { padding: "16px 16px 12px", borderBottom: `0.5px solid ${C.divider}`, display: "flex", alignItems: "center", gap: 8, background: `linear-gradient(180deg, #14142a 0%, ${C.surface} 100%)` },
-  sectionLabel: { fontSize: 10, fontWeight: 700, color: C.accent, letterSpacing: "0.12em", textTransform: "uppercase", padding: "10px 16px 4px" },
-  divider: { height: 0.5, background: C.divider, margin: "6px 0" },
-  inp: { background: "#141422", border: `0.5px solid #28283e`, borderRadius: 10, padding: "10px 14px", fontSize: 13, color: "#e0dff5", width: "100%", outline: "none", marginTop: 4 },
+const THEME_META = {
+  actuel: { label: "Actuel", preview: ["#111118", "#7b6fe8"] },
+  sombre: { label: "Sombre", preview: ["#141422", "#7C6CF2"] },
+  noir:   { label: "Noir",   preview: ["#000000", "#7C6CF2"] },
+  blanc:  { label: "Blanc",  preview: ["#FFFFFF", "#7C6CF2"] },
 };
+
+// C et s sont mutables — mis à jour avant chaque render
+let C = { ...THEMES.sombre };
+const s = {
+  app: {},
+  card: {},
+  header: {},
+  sectionLabel: {},
+  divider: {},
+  inp: {},
+};
+
+function syncTheme(key) {
+  Object.assign(C, THEMES[key] || THEMES.sombre);
+  Object.assign(s.app, { maxWidth: 430, margin: "0 auto", background: C.surface, minHeight: "100vh", display: "flex", flexDirection: "column", fontFamily: C.font, color: C.text });
+  Object.assign(s.card, { margin: "8px 12px", borderRadius: 16, background: C.card, border: `0.5px solid ${C.cardBorder}`, padding: 14, cursor: "pointer", transition: "transform 0.15s, box-shadow 0.15s" });
+  Object.assign(s.header, { padding: "16px 16px 12px", borderBottom: `0.5px solid ${C.divider}`, display: "flex", alignItems: "center", gap: 8, background: C.bg === "#FFFFFF" ? C.surface : `linear-gradient(180deg, ${C.card} 0%, ${C.surface} 100%)` });
+  Object.assign(s.sectionLabel, { fontSize: 10, fontWeight: 700, color: C.accent, letterSpacing: "0.12em", textTransform: "uppercase", padding: "10px 16px 4px", fontFamily: C.fontMono });
+  Object.assign(s.divider, { height: 0.5, background: C.divider, margin: "6px 0" });
+  Object.assign(s.inp, { background: C.card, border: `0.5px solid ${C.cardBorder}`, borderRadius: 10, padding: "10px 14px", fontSize: 13, color: C.text, width: "100%", outline: "none", marginTop: 4 });
+}
+syncTheme(typeof localStorage !== "undefined" ? localStorage.getItem("cercle-theme") || "sombre" : "sombre");
 
 const getInitials = (name) => {
   if (!name) return "?";
@@ -510,7 +563,7 @@ const EditProfileScreen = ({ profile, onSave, onBack, user }) => {
   );
 };
 
-const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends }) => {
+const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends, themeKey, onThemeChange }) => {
   const initials = getInitials(profile?.name || user?.displayName);
   const memories = events.filter(e => e.ended && (e.organizer === myUid || (e.participants || []).includes(myUid)));
   const totalCircles = events.filter(e => (e.participants || []).includes(myUid) || e.organizer === myUid).length;
@@ -536,6 +589,21 @@ const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends }
       </div>
       <div style={{ padding: "0 16px 8px" }}>
         <Btn variant="secondary" onClick={onEdit} icon="✏️">Modifier le profil</Btn>
+      </div>
+      <div style={{ padding: "0 16px 14px" }}>
+        <div style={{ fontSize: 10, fontWeight: 700, color: C.textDim, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10, fontFamily: C.fontMono }}>Thème</div>
+        <div style={{ display: "flex", gap: 10 }}>
+          {Object.entries(THEME_META).map(([key, meta]) => (
+            <button key={key} onClick={() => onThemeChange(key)} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+              <div style={{ width: 44, height: 44, borderRadius: "50%", background: meta.preview[0], border: `2.5px solid ${themeKey === key ? meta.preview[1] : C.cardBorder}`, boxShadow: themeKey === key ? `0 0 0 3px ${meta.preview[1]}40` : "none", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}>
+                <div style={{ width: 14, height: 14, borderRadius: "50%", background: meta.preview[1] }} />
+              </div>
+              <span style={{ fontSize: 9, color: themeKey === key ? C.accent : C.textDim, fontWeight: themeKey === key ? 700 : 400, fontFamily: C.fontMono }}>{meta.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ padding: "0 16px 8px" }}>
         <Btn variant="danger" onClick={() => signOut(auth)} icon="→">Déconnexion</Btn>
       </div>
       <div style={s.divider} />
@@ -822,6 +890,14 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
 };
 
 export default function App({ user }) {
+  const [themeKey, setThemeKey] = useState(() => localStorage.getItem("cercle-theme") || "sombre");
+  const handleThemeChange = (key) => {
+    localStorage.setItem("cercle-theme", key);
+    syncTheme(key);
+    setThemeKey(key);
+  };
+  syncTheme(themeKey);
+
   const [navStack, setNavStack] = useState(["feed"]);
   const tab = navStack[navStack.length - 1];
   const navigate = (t) => setNavStack(s => [...s, t]);
@@ -899,7 +975,7 @@ export default function App({ user }) {
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
           {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} onAddFriend={addFriend} />}
-          {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} />}
+          {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} themeKey={themeKey} onThemeChange={handleThemeChange} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}
     </div>

@@ -12,7 +12,12 @@ const THEMES = {
     danger: "#c47a6a", dangerDim: "#2a1a1a",
     success: "#5a9a8a", successDim: "#1a2020",
     navBg: "#0c0c14", divider: "#1e1e2e",
-    font: "'Inter', -apple-system, sans-serif", fontMono: "'Inter', sans-serif",
+    font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
+    headerGrad: "linear-gradient(180deg, #18182a 0%, #111118 100%)",
+    dangerBorder: "#3a2020",
+    inputBg: "#141422",
+    overlay: "rgba(0,0,0,0.7)",
+    cardAlt: "#141422",
   },
   sombre: {
     bg: "#0D0D15", surface: "#141422", card: "#1C1C2A", cardBorder: "#2A2A3E",
@@ -23,6 +28,11 @@ const THEMES = {
     success: "#5a9a8a", successDim: "#1a2020",
     navBg: "#0D0D15", divider: "#1E1E2E",
     font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
+    headerGrad: "linear-gradient(180deg, #1C1C2A 0%, #141422 100%)",
+    dangerBorder: "#3a2020",
+    inputBg: "#111119",
+    overlay: "rgba(0,0,0,0.7)",
+    cardAlt: "#141420",
   },
   noir: {
     bg: "#000000", surface: "#080808", card: "#111111", cardBorder: "#222222",
@@ -33,6 +43,11 @@ const THEMES = {
     success: "#5a9a8a", successDim: "#081a14",
     navBg: "#000000", divider: "#181818",
     font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
+    headerGrad: "linear-gradient(180deg, #111111 0%, #080808 100%)",
+    dangerBorder: "#3a2020",
+    inputBg: "#080808",
+    overlay: "rgba(0,0,0,0.7)",
+    cardAlt: "#080808",
   },
   blanc: {
     bg: "#F0F0FA", surface: "#FFFFFF", card: "#F5F4FF", cardBorder: "#E0DEFF",
@@ -43,6 +58,11 @@ const THEMES = {
     success: "#2a8a6a", successDim: "#E0F5EE",
     navBg: "#FFFFFF", divider: "#E8E8F5",
     font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
+    headerGrad: "linear-gradient(180deg, #F5F4FF 0%, #FFFFFF 100%)",
+    dangerBorder: "#FFB0B0",
+    inputBg: "#EEEEFF",
+    overlay: "rgba(100,80,200,0.15)",
+    cardAlt: "#EEEEFF",
   },
 };
 
@@ -71,7 +91,7 @@ function syncTheme(key) {
   Object.assign(s.header, { padding: "16px 16px 12px", borderBottom: `0.5px solid ${C.divider}`, display: "flex", alignItems: "center", gap: 8, background: C.bg === "#FFFFFF" ? C.surface : `linear-gradient(180deg, ${C.card} 0%, ${C.surface} 100%)` });
   Object.assign(s.sectionLabel, { fontSize: 10, fontWeight: 700, color: C.accent, letterSpacing: "0.12em", textTransform: "uppercase", padding: "10px 16px 4px", fontFamily: C.fontMono });
   Object.assign(s.divider, { height: 0.5, background: C.divider, margin: "6px 0" });
-  Object.assign(s.inp, { background: C.card, border: `0.5px solid ${C.cardBorder}`, borderRadius: 10, padding: "10px 14px", fontSize: 13, color: C.text, width: "100%", outline: "none", marginTop: 4 });
+  Object.assign(s.inp, { background: C.inputBg, border: `0.5px solid ${C.cardBorder}`, borderRadius: 10, padding: "10px 14px", fontSize: 13, color: C.text, width: "100%", outline: "none", marginTop: 4 });
 }
 syncTheme(typeof localStorage !== "undefined" ? localStorage.getItem("cercle-theme") || "sombre" : "sombre");
 
@@ -86,7 +106,7 @@ const formatDateFR = iso => {
 };
 
 const GradientText = ({ children, size = 20 }) => (
-  <span style={{ fontWeight: 700, fontSize: size, letterSpacing: "-0.5px", background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{children}</span>
+  <span style={{ fontWeight: 700, fontSize: size, letterSpacing: "-0.5px", fontFamily: C.fontMono, background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{children}</span>
 );
 
 const Logo = () => <GradientText size={20}>◎ Cercle</GradientText>;
@@ -99,14 +119,14 @@ const Badge = ({ children, color = C.accent, bg = C.accentDim, dot = false }) =>
 );
 
 const Toast = ({ msg }) => msg ? (
-  <div style={{ position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", background: "#1e1e40", color: C.accentLight, padding: "10px 20px", borderRadius: 20, fontSize: 13, fontWeight: 500, zIndex: 999, border: `0.5px solid ${C.accent}`, boxShadow: `0 4px 20px ${C.accent}40`, whiteSpace: "nowrap" }}>{msg}</div>
+  <div style={{ position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", background: C.accentDim, color: C.accentLight, padding: "10px 20px", borderRadius: 20, fontSize: 13, fontWeight: 500, zIndex: 999, border: `0.5px solid ${C.accent}`, boxShadow: `0 4px 20px ${C.accent}40`, whiteSpace: "nowrap" }}>{msg}</div>
 ) : null;
 
 const Btn = ({ children, onClick, variant = "primary", full = true, disabled = false, icon }) => {
   const vs = {
     primary: { background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, color: "#fff", border: "none", boxShadow: `0 4px 15px ${C.accent}40` },
-    secondary: { background: "#1a1a2e", color: C.accentLight, border: `0.5px solid #2e2e4e` },
-    danger: { background: C.dangerDim, color: C.danger, border: `0.5px solid #3a2020` },
+    secondary: { background: C.accentDim, color: C.accentLight, border: `0.5px solid ${C.cardBorder}` },
+    danger: { background: C.dangerDim, color: C.danger, border: `0.5px solid ${C.dangerBorder}` },
     ghost: { background: "transparent", color: C.textMuted, border: `0.5px solid ${C.cardBorder}` },
     warning: { background: "#2a1a00", color: "#e8a84a", border: `0.5px solid #3a2800` },
   };
@@ -139,7 +159,7 @@ const BottomNav = ({ tab, setTab }) => {
       {items.map(it => (
         <button key={it.id} onClick={() => setTab(it.id)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "none", border: "none", cursor: "pointer", padding: "4px 10px" }}>
           <span style={{ fontSize: it.id === "create" ? 24 : 20, transition: "transform 0.2s", transform: tab === it.id ? "scale(1.15)" : "scale(1)" }}>{it.icon}</span>
-          <span style={{ fontSize: 9, fontWeight: tab === it.id ? 700 : 400, color: tab === it.id ? C.accent : C.textDim }}>{it.label}</span>
+          <span style={{ fontSize: 9, fontWeight: tab === it.id ? 700 : 400, color: tab === it.id ? C.accent : C.textDim, fontFamily: C.fontMono }}>{it.label}</span>
           {tab === it.id && <div style={{ width: 16, height: 2, borderRadius: 2, background: `linear-gradient(90deg, ${C.gradStart}, ${C.gradEnd})` }} />}
         </button>
       ))}
@@ -154,7 +174,7 @@ const NotifsPanel = ({ events, myUid, onAccept, onDecline, onClose }) => {
     .flatMap(ev => (ev.requests || []).map(uid => ({ ev, uid })));
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)" }} />
+      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: C.overlay, backdropFilter: "blur(4px)" }} />
       <div style={{ position: "relative", background: C.surface, borderRadius: "20px 20px 0 0", padding: "20px 16px 32px", maxHeight: "70vh", overflowY: "auto", border: `0.5px solid ${C.cardBorder}` }}>
         <div style={{ width: 36, height: 4, borderRadius: 2, background: C.cardBorder, margin: "0 auto 16px" }} />
         <div style={{ fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 16 }}>🔔 Notifications</div>
@@ -171,7 +191,7 @@ const NotifsPanel = ({ events, myUid, onAccept, onDecline, onClose }) => {
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               <button onClick={() => onAccept(ev.id, uid)} style={{ flex: 1, background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, color: "#fff", border: "none", borderRadius: 8, padding: "8px 0", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Accepter</button>
-              <button onClick={() => onDecline(ev.id, uid)} style={{ flex: 1, background: C.dangerDim, color: C.danger, border: `0.5px solid #3a2020`, borderRadius: 8, padding: "8px 0", fontSize: 12, cursor: "pointer" }}>Refuser</button>
+              <button onClick={() => onDecline(ev.id, uid)} style={{ flex: 1, background: C.dangerDim, color: C.danger, border: `0.5px solid ${C.dangerBorder}`, borderRadius: 8, padding: "8px 0", fontSize: 12, cursor: "pointer" }}>Refuser</button>
             </div>
           </div>
         ))}
@@ -225,7 +245,7 @@ const ManageCircleScreen = ({ ev, onBack, onUpdate, onEnd, onDelete, showToast }
           </div>
         ) : <Btn variant="warning" onClick={() => setConfirming("end")} icon="🎉">Terminer le cercle</Btn>}
         {confirming === "delete" ? (
-          <div style={{ background: C.dangerDim, border: `0.5px solid #3a2020`, borderRadius: 12, padding: 14, marginTop: 8 }}>
+          <div style={{ background: C.dangerDim, border: `0.5px solid ${C.dangerBorder}`, borderRadius: 12, padding: 14, marginTop: 8 }}>
             <div style={{ fontSize: 13, color: C.danger, marginBottom: 10 }}>Supprimer définitivement ?</div>
             <div style={{ display: "flex", gap: 8 }}>
               <button onClick={async () => { await onDelete(ev.id); showToast("🗑 Cercle supprimé"); onBack(); }} style={{ flex: 1, background: C.danger, color: "#fff", border: "none", borderRadius: 8, padding: "8px 0", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Supprimer</button>
@@ -258,10 +278,10 @@ const EventCard = ({ ev, onOpen, myUid }) => {
         <span>📍 {ev.location}</span>
       </div>
       <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-        {ev.ended ? <Badge color={C.textMuted} bg="#1a1a28">{(ev.photos || []).length} souvenir{(ev.photos || []).length !== 1 ? "s" : ""}</Badge>
+        {ev.ended ? <Badge color={C.textMuted} bg={C.cardAlt}>{(ev.photos || []).length} souvenir{(ev.photos || []).length !== 1 ? "s" : ""}</Badge>
           : isOrganizer ? <Badge dot>{requests.length > 0 ? `${requests.length} demande${requests.length > 1 ? "s" : ""}` : "Ton cercle"}</Badge>
           : isParticipant ? <Badge color={C.success} bg={C.successDim} dot>Inscrit ✓</Badge>
-          : hasRequested ? <Badge color={C.textMuted} bg="#1e1e30">En attente…</Badge>
+          : hasRequested ? <Badge color={C.textMuted} bg={C.cardAlt}>En attente…</Badge>
           : isFull ? <Badge color={C.danger} bg={C.dangerDim}>Complet</Badge>
           : <Badge dot>{ev.mutualFriends || 0} ami{(ev.mutualFriends || 0) > 1 ? "s" : ""} en commun</Badge>}
       </div>
@@ -283,7 +303,7 @@ const FeedScreen = ({ events, onOpen, profile, myUid, notifCount, onOpenNotifs }
       </div>
       {active.length > 0 && (
         <div style={{ padding: "12px 16px 6px" }}>
-          <div style={{ background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, borderRadius: 16, padding: "14px 16px", border: `0.5px solid ${C.cardBorder}` }}>
+          <div style={{ background: `linear-gradient(135deg, ${C.accentDim}, ${C.accentDim})`, borderRadius: 16, padding: "14px 16px", border: `0.5px solid ${C.cardBorder}` }}>
             <div style={{ fontSize: 12, color: C.accentLight, fontWeight: 600, marginBottom: 4 }}>✨ {active.length} cercle{active.length > 1 ? "s" : ""} à venir</div>
             <div style={{ fontSize: 11, color: C.textDim }}>Rejoins une sortie ou crée la tienne.</div>
           </div>
@@ -336,7 +356,7 @@ const CreateScreen = ({ onCreate, onBack }) => {
         <div style={{ marginBottom: 16 }}>
           <div style={{ fontSize: 11, color: C.textDim, marginBottom: 8, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em" }}>Ambiance</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {emojis.map(e => <button key={e} onClick={() => setEmoji(e)} style={{ fontSize: 22, background: emoji === e ? C.accentDim : "#141422", border: `1.5px solid ${emoji === e ? C.accent : "transparent"}`, borderRadius: 10, padding: "6px 10px", cursor: "pointer", transform: emoji === e ? "scale(1.1)" : "scale(1)", transition: "all 0.15s" }}>{e}</button>)}
+            {emojis.map(e => <button key={e} onClick={() => setEmoji(e)} style={{ fontSize: 22, background: emoji === e ? C.accentDim : C.cardAlt, border: `1.5px solid ${emoji === e ? C.accent : "transparent"}`, borderRadius: 10, padding: "6px 10px", cursor: "pointer", transform: emoji === e ? "scale(1.1)" : "scale(1)", transition: "all 0.15s" }}>{e}</button>)}
           </div>
         </div>
         {[["Titre", "title", "Ex: Soirée bowling..."], ["Lieu", "location", "Ex: Paris 11e..."]].map(([label, key, ph]) => (
@@ -402,13 +422,13 @@ const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend }) => {
               <div key={u.uid} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}` }}>
                 {u.photo
                   ? <img src={u.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.cardBorder}` }} />
-                  : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600 }}>{getInitials(u.name)}</div>}
+                  : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, ${C.accentDim})`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600 }}>{getInitials(u.name)}</div>}
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{u.name}</div>
                   {u.city && <div style={{ fontSize: 11, color: C.textDim }}>📍 {u.city}</div>}
                 </div>
                 {isFriend || justAdded
-                  ? <button onClick={() => { setSearch(""); onOpenConv(u.uid); }} style={{ background: C.accentDim, color: C.accentLight, border: `0.5px solid #2e2e4e`, borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Message</button>
+                  ? <button onClick={() => { setSearch(""); onOpenConv(u.uid); }} style={{ background: C.accentDim, color: C.accentLight, border: `0.5px solid ${C.cardBorder}`, borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Message</button>
                   : <button onClick={() => { onAddFriend(u.uid); setAddedUids(p => [...p, u.uid]); }} style={{ background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, color: "#fff", border: "none", borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>+ Ajouter</button>
                 }
               </div>
@@ -429,11 +449,11 @@ const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend }) => {
             const unread = preview?.[`unread_${myUid}`] || 0;
             const isMe = preview?.lastSender === myUid;
             return (
-              <div key={friend.uid} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer", background: unread > 0 ? "#13132a" : "transparent" }}>
+              <div key={friend.uid} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer", background: unread > 0 ? C.cardAlt : "transparent" }}>
                 <div style={{ position: "relative" }}>
                   {friend.photo
                     ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${unread > 0 ? C.accent : C.cardBorder}` }} />
-                    : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600, border: `1.5px solid ${unread > 0 ? C.accent : "transparent"}` }}>{getInitials(friend.name)}</div>}
+                    : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, ${C.accentDim})`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600, border: `1.5px solid ${unread > 0 ? C.accent : "transparent"}` }}>{getInitials(friend.name)}</div>}
                   {unread > 0 && <div style={{ position: "absolute", top: -2, right: -2, width: 18, height: 18, borderRadius: "50%", background: C.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{unread > 9 ? "9+" : unread}</div>}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -495,7 +515,7 @@ const ConversationScreen = ({ friendId, friendName, friendPhoto, onBack, myUid, 
               {isSelected && isMe && (
                 <button
                   onClick={e => { e.stopPropagation(); deleteMessage(msg.id); setSelectedMsg(null); }}
-                  style={{ marginTop: 4, background: C.dangerDim, color: C.danger, border: `0.5px solid #3a2020`, borderRadius: 8, padding: "4px 14px", fontSize: 11, cursor: "pointer" }}>
+                  style={{ marginTop: 4, background: C.dangerDim, color: C.danger, border: `0.5px solid ${C.dangerBorder}`, borderRadius: 8, padding: "4px 14px", fontSize: 11, cursor: "pointer" }}>
                   Supprimer
                 </button>
               )}
@@ -544,7 +564,7 @@ const EditProfileScreen = ({ profile, onSave, onBack, user }) => {
         <label style={{ cursor: "pointer", position: "relative" }}>
           {form.photo
             ? <img src={form.photo} alt="" style={{ width: 88, height: 88, borderRadius: "50%", objectFit: "cover", border: `3px solid ${C.accent}` }} />
-            : <div style={{ width: 88, height: 88, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, fontWeight: 700, border: `3px solid ${C.accent}` }}>{initials}</div>}
+            : <div style={{ width: 88, height: 88, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, ${C.accentDim})`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, fontWeight: 700, border: `3px solid ${C.accent}` }}>{initials}</div>}
           <div style={{ position: "absolute", bottom: 2, right: 2, background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, borderRadius: "50%", width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12 }}>📷</div>
           <input type="file" accept="image/*" style={{ display: "none" }} onChange={handlePhoto} />
         </label>
@@ -563,18 +583,40 @@ const EditProfileScreen = ({ profile, onSave, onBack, user }) => {
   );
 };
 
-const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends, themeKey, onThemeChange }) => {
+const SettingsScreen = ({ onBack, themeKey, onThemeChange }) => (
+  <div style={{ flex: 1, overflowY: "auto" }}>
+    <div style={s.header}>
+      <button onClick={onBack} style={{ background: "none", border: "none", color: C.accent, fontSize: 18, cursor: "pointer" }}>←</button>
+      <span style={{ fontFamily: C.fontMono, fontSize: 15, fontWeight: 700, color: C.text }}>Paramètres</span>
+    </div>
+    <div style={s.sectionLabel}>Apparence</div>
+    <div style={{ padding: "12px 16px" }}>
+      <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 14 }}>Thème de l'interface</div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        {Object.entries(THEME_META).map(([key, meta]) => (
+          <button key={key} onClick={() => onThemeChange(key)} style={{ background: meta.preview[0], border: `2px solid ${themeKey === key ? meta.preview[1] : C.cardBorder}`, borderRadius: 16, padding: "16px 12px", cursor: "pointer", display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start", boxShadow: themeKey === key ? `0 0 0 3px ${meta.preview[1]}40` : "none", transition: "all 0.2s" }}>
+            <div style={{ width: 28, height: 28, borderRadius: "50%", background: meta.preview[1], boxShadow: `0 2px 8px ${meta.preview[1]}60` }} />
+            <span style={{ fontSize: 12, fontWeight: 700, color: key === "blanc" ? "#1A1A2E" : "#EDEBFF", fontFamily: "'Space Mono', monospace" }}>{meta.label}</span>
+            {themeKey === key && <span style={{ fontSize: 9, color: meta.preview[1], fontFamily: "'Space Mono', monospace" }}>✓ actif</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends, themeKey, onThemeChange, onOpenSettings }) => {
   const initials = getInitials(profile?.name || user?.displayName);
   const memories = events.filter(e => e.ended && (e.organizer === myUid || (e.participants || []).includes(myUid)));
   const totalCircles = events.filter(e => (e.participants || []).includes(myUid) || e.organizer === myUid).length;
   return (
     <div style={{ flex: 1, overflowY: "auto" }}>
-      <div style={{ background: `linear-gradient(180deg, #14142a 0%, ${C.surface} 100%)`, padding: "20px 16px 0" }}>
+      <div style={{ background: C.headerGrad, padding: "20px 16px 0" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, paddingBottom: 20 }}>
           {(profile?.photo || user?.photoURL)
             ? <img src={profile?.photo ?? user?.photoURL} alt="" style={{ width: 84, height: 84, borderRadius: "50%", objectFit: "cover", border: `3px solid ${C.accent}`, boxShadow: `0 0 0 4px ${C.accentDim}` }} />
-            : <div style={{ width: 84, height: 84, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700, border: `3px solid ${C.accent}` }}>{initials}</div>}
-          <div style={{ fontSize: 18, fontWeight: 700, color: C.text }}>{profile?.name || user?.displayName}</div>
+            : <div style={{ width: 84, height: 84, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, ${C.accentDim})`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700, border: `3px solid ${C.accent}` }}>{initials}</div>}
+          <div style={{ fontSize: 18, fontWeight: 700, color: C.text, fontFamily: C.fontMono }}>{profile?.name || user?.displayName}</div>
           {profile?.city && <div style={{ fontSize: 12, color: C.textDim }}>📍 {profile.city}</div>}
           {profile?.bio && <div style={{ fontSize: 12, color: C.textMuted, textAlign: "center", maxWidth: 260, lineHeight: 1.6 }}>{profile.bio}</div>}
           <div style={{ display: "flex", gap: 32, marginTop: 4 }}>
@@ -590,18 +632,8 @@ const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends, 
       <div style={{ padding: "0 16px 8px" }}>
         <Btn variant="secondary" onClick={onEdit} icon="✏️">Modifier le profil</Btn>
       </div>
-      <div style={{ padding: "0 16px 14px" }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: C.textDim, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10, fontFamily: C.fontMono }}>Thème</div>
-        <div style={{ display: "flex", gap: 10 }}>
-          {Object.entries(THEME_META).map(([key, meta]) => (
-            <button key={key} onClick={() => onThemeChange(key)} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-              <div style={{ width: 44, height: 44, borderRadius: "50%", background: meta.preview[0], border: `2.5px solid ${themeKey === key ? meta.preview[1] : C.cardBorder}`, boxShadow: themeKey === key ? `0 0 0 3px ${meta.preview[1]}40` : "none", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}>
-                <div style={{ width: 14, height: 14, borderRadius: "50%", background: meta.preview[1] }} />
-              </div>
-              <span style={{ fontSize: 9, color: themeKey === key ? C.accent : C.textDim, fontWeight: themeKey === key ? 700 : 400, fontFamily: C.fontMono }}>{meta.label}</span>
-            </button>
-          ))}
-        </div>
+      <div style={{ padding: "0 16px 8px" }}>
+        <Btn variant="secondary" onClick={onOpenSettings} icon="⚙️">Paramètres</Btn>
       </div>
       <div style={{ padding: "0 16px 8px" }}>
         <Btn variant="danger" onClick={() => signOut(auth)} icon="→">Déconnexion</Btn>
@@ -613,7 +645,7 @@ const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends, 
         <div style={{ padding: "8px 16px 24px", display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "flex-start" }}>
           {memories.map(ev => (
             <div key={ev.id} onClick={() => onOpen(ev)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer" }}>
-              <div style={{ width: 72, height: 72, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, border: `1.5px solid ${C.cardBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, boxShadow: `0 2px 12px rgba(123,111,232,0.15)` }}>
+              <div style={{ width: 72, height: 72, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, ${C.accentDim})`, border: `1.5px solid ${C.cardBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, boxShadow: `0 2px 12px rgba(123,111,232,0.15)` }}>
                 {ev.emoji || "📅"}
               </div>
               <span style={{ fontSize: 10, fontWeight: 600, color: C.text, textAlign: "center", maxWidth: 72, lineHeight: 1.3, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
@@ -641,11 +673,11 @@ const UserProfileScreen = ({ uid, onBack, myUid, onAddFriend, friends, events })
         <button onClick={onBack} style={{ background: "none", border: "none", color: C.accent, fontSize: 18, cursor: "pointer" }}>←</button>
         <GradientText size={14}>{userProfile.name}</GradientText>
       </div>
-      <div style={{ background: `linear-gradient(180deg, #14142a, ${C.surface})`, padding: "24px 16px 20px", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+      <div style={{ background: C.headerGrad, padding: "24px 16px 20px", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
         {userProfile.photo
           ? <img src={userProfile.photo} alt="" style={{ width: 84, height: 84, borderRadius: "50%", objectFit: "cover", border: `3px solid ${C.accent}` }} />
-          : <div style={{ width: 84, height: 84, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700 }}>{initials}</div>}
-        <div style={{ fontSize: 18, fontWeight: 700, color: C.text }}>{userProfile.name}</div>
+          : <div style={{ width: 84, height: 84, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, ${C.accentDim})`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700 }}>{initials}</div>}
+        <div style={{ fontSize: 18, fontWeight: 700, color: C.text, fontFamily: C.fontMono }}>{userProfile.name}</div>
         {userProfile.city && <div style={{ fontSize: 12, color: C.textDim }}>📍 {userProfile.city}</div>}
         {userProfile.bio && <div style={{ fontSize: 12, color: C.textMuted, textAlign: "center", maxWidth: 260, lineHeight: 1.6 }}>{userProfile.bio}</div>}
         <div style={{ textAlign: "center" }}>
@@ -670,7 +702,7 @@ const GroupChat = ({ ev, myUid, profile }) => {
     setInput("");
   };
   return (
-    <div style={{ background: "#0f0f1e", border: `0.5px solid ${C.cardBorder}`, borderRadius: 14, overflow: "hidden", marginBottom: 12 }}>
+    <div style={{ background: C.bg, border: `0.5px solid ${C.cardBorder}`, borderRadius: 14, overflow: "hidden", marginBottom: 12 }}>
       <div style={{ padding: "10px 14px", borderBottom: `0.5px solid ${C.divider}`, fontSize: 11, fontWeight: 700, color: C.accent, textTransform: "uppercase", letterSpacing: "0.08em" }}>
         💬 Groupe · {(ev.participants || []).length} membres
       </div>
@@ -690,7 +722,7 @@ const GroupChat = ({ ev, myUid, profile }) => {
         })}
       </div>
       <div style={{ padding: "8px 12px 10px", borderTop: `0.5px solid ${C.divider}`, display: "flex", gap: 8 }}>
-        <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder="Message au groupe..." style={{ flex: 1, background: "#141422", border: `0.5px solid ${C.cardBorder}`, borderRadius: 20, padding: "8px 14px", fontSize: 13, color: C.text, outline: "none" }} />
+        <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder="Message au groupe..." style={{ flex: 1, background: C.inputBg, border: `0.5px solid ${C.cardBorder}`, borderRadius: 20, padding: "8px 14px", fontSize: 13, color: C.text, outline: "none" }} />
         <button onClick={send} style={{ background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, border: "none", borderRadius: "50%", width: 36, height: 36, fontSize: 16, cursor: "pointer", flexShrink: 0 }}>↑</button>
       </div>
     </div>
@@ -754,12 +786,12 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
 
   return (
     <div style={{ flex: 1, overflowY: "auto" }}>
-      <div style={{ background: `linear-gradient(180deg, #14142a, ${C.surface})`, padding: "16px 16px 20px" }}>
+      <div style={{ background: C.headerGrad, padding: "16px 16px 20px" }}>
         <button onClick={onBack} style={{ background: "none", border: "none", color: C.accent, fontSize: 18, cursor: "pointer", marginBottom: 12 }}>←</button>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
             <div style={{ fontSize: 28, marginBottom: 8 }}>{ev.emoji}</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12 }}>{ev.title}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12, fontFamily: C.fontMono }}>{ev.title}</div>
           </div>
           <button onClick={handleShare} style={{ background: C.accentDim, border: `0.5px solid ${C.cardBorder}`, borderRadius: 10, padding: "8px 12px", color: C.accentLight, fontSize: 12, cursor: "pointer", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
             🔗 Partager
@@ -832,7 +864,7 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
                 {p.startsWith("data:") || p.startsWith("http") ? <img src={p} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ fontSize: 32 }}>{p}</span>}
               </div>
             ))}
-            <label style={{ borderRadius: 12, aspectRatio: "1", background: "#141420", border: `1.5px dashed ${C.cardBorder}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: uploading ? "wait" : "pointer", gap: 6 }}>
+            <label style={{ borderRadius: 12, aspectRatio: "1", background: C.cardAlt, border: `1.5px dashed ${C.cardBorder}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: uploading ? "wait" : "pointer", gap: 6 }}>
               <span style={{ fontSize: 28 }}>{uploading ? "⏳" : "📷"}</span>
               <span style={{ fontSize: 10, color: C.textDim }}>{uploading ? "Envoi..." : "Ajouter"}</span>
               {!uploading && <input type="file" accept="image/*" style={{ display: "none" }} onChange={handlePhotoUpload} />}
@@ -842,7 +874,7 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
       ) : (
         <div style={{ padding: "12px 16px" }}>
           {isOrganizer && (
-            <div style={{ background: "#141420", border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
+            <div style={{ background: C.cardAlt, border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
               <div style={{ fontSize: 11, color: C.accent, marginBottom: 8, fontWeight: 600 }}>📣 Annonce aux participants</div>
               {announcements.length > 0 && (
                 <div style={{ marginBottom: 10 }}>
@@ -858,7 +890,7 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
             </div>
           )}
           {!isOrganizer && announcements.length > 0 && (
-            <div style={{ background: "#141420", border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
+            <div style={{ background: C.cardAlt, border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
               <div style={{ fontSize: 11, color: C.accent, marginBottom: 8, fontWeight: 600 }}>📣 Annonces</div>
               {announcements.map((a, i) => (
                 <div key={i} style={{ background: C.card, borderRadius: 8, padding: "7px 10px", marginBottom: 5, fontSize: 12, color: C.textMuted }}>
@@ -869,7 +901,7 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
           )}
           {(ev.started || ev.ended) && (isParticipant || isOrganizer)
             ? <GroupChat ev={ev} myUid={myUid} profile={profile} />
-            : <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#141420", border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
+            : <div style={{ display: "flex", alignItems: "center", gap: 10, background: C.cardAlt, border: `0.5px solid ${C.divider}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
                 <span style={{ fontSize: 20 }}>🔒</span>
                 <div style={{ fontSize: 11, color: C.textDim, lineHeight: 1.6 }}>Discussion disponible <span style={{ color: C.accentLight, fontWeight: 500 }}>au début de la sortie</span>.<br />Souvenirs · photos · moments.</div>
               </div>
@@ -909,6 +941,7 @@ export default function App({ user }) {
   const [activeFriend, setActiveFriend] = useState(null);
   const [viewingUid, setViewingUid] = useState(null);
   const [managingEv, setManagingEv] = useState(null);
+  const [showSettings, setShowSettings] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
   const [toast, setToast] = useState("");
 
@@ -942,12 +975,12 @@ export default function App({ user }) {
   const viewProfile = (uid) => { setViewingUid(uid); navigate("userprofile"); };
 
   if (!profile) return (
-    <div style={{ background: "#0d0d15", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ background: C.bg, minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <span style={{ color: "#7b6fe8", fontSize: 36 }}>◎</span>
     </div>
   );
 
-  const hiddenNav = ["detail", "create", "conv", "editprofile", "userprofile", "manage"];
+  const hiddenNav = ["detail", "create", "conv", "editprofile", "userprofile", "manage", "settings"];
 
   return (
     <div style={s.app}>
@@ -958,7 +991,9 @@ export default function App({ user }) {
           onDecline={(evId, uid) => { declineRequest(evId, uid); showToast("❌ Refusé"); }}
           onClose={() => setShowNotifs(false)} />
       )}
-      {tab === "manage" && managingEv
+      {tab === "settings"
+        ? <SettingsScreen onBack={goBack} themeKey={themeKey} onThemeChange={handleThemeChange} />
+        : tab === "manage" && managingEv
         ? <ManageCircleScreen ev={managingEv} onBack={() => { setManagingEv(null); goBack(); }} onUpdate={updateEvent} onEnd={async (id) => { await endEvent(id); setTab("feed"); setSelected(null); }} onDelete={async (id) => { await deleteEvent(id); setTab("feed"); setSelected(null); }} showToast={showToast} />
         : tab === "conv" && activeConv
         ? <ConversationScreen friendId={activeConv} friendName={activeFriend?.name} friendPhoto={activeFriend?.photo} onBack={() => { goBack(); setActiveConv(null); setActiveFriend(null); }} myUid={user.uid} onViewProfile={viewProfile} />
@@ -975,7 +1010,7 @@ export default function App({ user }) {
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
           {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} onAddFriend={addFriend} />}
-          {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} themeKey={themeKey} onThemeChange={handleThemeChange} />}
+          {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} themeKey={themeKey} onThemeChange={handleThemeChange} onOpenSettings={() => navigate("settings")} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}
     </div>

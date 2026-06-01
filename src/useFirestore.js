@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc,
   arrayUnion, arrayRemove, addDoc, deleteDoc, serverTimestamp, getDoc, increment,
+  writeBatch, getDocs,
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -198,7 +199,21 @@ export function useDirectMessages(myUid, friendUid) {
     }, { merge: true });
   };
 
-  return [messages, sendMessage];
+  const deleteMessage = async (msgId) => {
+    if (!convId) return;
+    await deleteDoc(doc(db, "conversations", convId, "messages", msgId));
+  };
+
+  const deleteConversation = async () => {
+    if (!convId) return;
+    const snap = await getDocs(collection(db, "conversations", convId, "messages"));
+    const batch = writeBatch(db);
+    snap.docs.forEach(d => batch.delete(d.ref));
+    batch.delete(doc(db, "conversations", convId));
+    await batch.commit();
+  };
+
+  return [messages, sendMessage, deleteMessage, deleteConversation];
 }
 
 // ─── useConversationPreviews ────────────────────────────────────

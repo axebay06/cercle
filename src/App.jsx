@@ -355,9 +355,12 @@ const FriendsScreen = ({ onOpenConv, friends, onAddFriend, myUid }) => {
 };
 
 const ConversationScreen = ({ friendId, friendName, friendPhoto, onBack, myUid, onViewProfile }) => {
-  const [messages, sendMessage] = useDirectMessages(myUid, friendId);
+  const [messages, sendMessage, deleteMessage, deleteConversation] = useDirectMessages(myUid, friendId);
   const [input, setInput] = useState("");
+  const [selectedMsg, setSelectedMsg] = useState(null);
+  const [confirmDelConv, setConfirmDelConv] = useState(false);
   const send = () => { if (!input.trim()) return; sendMessage(input.trim()); setInput(""); };
+
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       <div style={s.header}>
@@ -369,17 +372,38 @@ const ConversationScreen = ({ friendId, friendName, friendPhoto, onBack, myUid, 
           <div style={{ fontSize: 13, fontWeight: 600, color: C.text, cursor: "pointer" }}>{friendName || friendId}</div>
           <div style={{ fontSize: 10, color: C.success }}>● Dans ton cercle</div>
         </div>
+        <button onClick={() => setConfirmDelConv(true)} style={{ background: "none", border: "none", color: C.textDim, fontSize: 16, cursor: "pointer", padding: "4px 8px" }}>🗑</button>
       </div>
-      <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8, background: C.bg }}>
+
+      {confirmDelConv && (
+        <div style={{ margin: "8px 16px", background: C.dangerDim, border: `0.5px solid #3a2020`, borderRadius: 12, padding: 12 }}>
+          <div style={{ fontSize: 12, color: C.danger, marginBottom: 8 }}>Supprimer toute la conversation ?</div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button onClick={async () => { await deleteConversation(); onBack(); }} style={{ flex: 1, background: C.danger, color: "#fff", border: "none", borderRadius: 8, padding: "7px 0", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Supprimer</button>
+            <button onClick={() => setConfirmDelConv(false)} style={{ flex: 1, background: C.card, color: C.textMuted, border: `0.5px solid ${C.cardBorder}`, borderRadius: 8, padding: "7px 0", fontSize: 12, cursor: "pointer" }}>Annuler</button>
+          </div>
+        </div>
+      )}
+
+      <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8, background: C.bg }} onClick={() => setSelectedMsg(null)}>
         {messages.length === 0 && <div style={{ textAlign: "center", color: C.textDim, fontSize: 12, marginTop: 60 }}>Début de la conversation 👋</div>}
         {messages.map(msg => {
           const isMe = msg.uid === myUid;
+          const isSelected = selectedMsg === msg.id;
           return (
-            <div key={msg.id} style={{ display: "flex", justifyContent: isMe ? "flex-end" : "flex-start" }}>
-              <div style={{ maxWidth: "75%", padding: "9px 13px", borderRadius: isMe ? "16px 16px 4px 16px" : "16px 16px 16px 4px", background: isMe ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.card, border: isMe ? "none" : `0.5px solid ${C.cardBorder}`, color: isMe ? "#fff" : C.text, fontSize: 13, lineHeight: 1.5 }}>
+            <div key={msg.id} style={{ display: "flex", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start" }}>
+              <div
+                onContextMenu={e => { e.preventDefault(); if (isMe) setSelectedMsg(isSelected ? null : msg.id); }}
+                onClick={e => { e.stopPropagation(); if (isMe) setSelectedMsg(isSelected ? null : msg.id); }}
+                style={{ maxWidth: "75%", padding: "9px 13px", borderRadius: isMe ? "16px 16px 4px 16px" : "16px 16px 16px 4px", background: isMe ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.card, border: isMe ? "none" : `0.5px solid ${C.cardBorder}`, color: isMe ? "#fff" : C.text, fontSize: 13, lineHeight: 1.5, cursor: isMe ? "pointer" : "default", opacity: isSelected ? 0.7 : 1 }}>
                 {msg.text}
                 <div style={{ fontSize: 9, color: isMe ? "rgba(255,255,255,0.6)" : C.textDim, marginTop: 3, textAlign: "right" }}>{msg.time}</div>
               </div>
+              {isSelected && isMe && (
+                <button onClick={() => { deleteMessage(msg.id); setSelectedMsg(null); }} style={{ marginTop: 4, background: C.dangerDim, color: C.danger, border: `0.5px solid #3a2020`, borderRadius: 8, padding: "4px 12px", fontSize: 11, cursor: "pointer" }}>
+                  🗑 Supprimer
+                </button>
+              )}
             </div>
           );
         })}

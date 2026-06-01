@@ -837,8 +837,8 @@ export default function App({ user }) {
   const [toast, setToast] = useState("");
 
   const [profile, saveProfile] = useProfile(user);
-  const { events, createEvent, updateEvent, endEvent, deleteEvent, requestJoin, acceptRequest, declineRequest, addPhoto, sendAnnouncement } = useEvents(user);
   const { friends, addFriend } = useFriends(user);
+  const { events, createEvent, updateEvent, endEvent, deleteEvent, requestJoin, acceptRequest, declineRequest, addPhoto, sendAnnouncement } = useEvents(user, friends.map(f => f.uid));
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2500); };
   const notifCount = events.filter(e => e.organizer === user.uid).reduce((acc, ev) => acc + (ev.requests || []).length, 0);

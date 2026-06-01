@@ -71,7 +71,7 @@ export function useUserProfile(uid) {
 }
 
 // ─── useEvents ─────────────────────────────────────────────────
-export function useEvents(user) {
+export function useEvents(user, friendUids = []) {
   const [events, setEvents] = useState([]);
 
   useEffect(() => {
@@ -95,12 +95,20 @@ export function useEvents(user) {
         }
         return data;
       });
-      list.sort((a, b) => {
+
+      // Filtrer : seulement ses propres events + ceux de ses amis
+      const allowed = new Set([user.uid, ...friendUids]);
+      const filtered = list.filter(ev =>
+        allowed.has(ev.organizer) ||
+        (ev.participants || []).includes(user.uid)
+      );
+
+      filtered.sort((a, b) => {
         if (!a.dateISO) return 1;
         if (!b.dateISO) return -1;
         return a.dateISO.localeCompare(b.dateISO);
       });
-      setEvents(list);
+      setEvents(filtered);
     });
     return unsub;
   }, [user?.uid]);

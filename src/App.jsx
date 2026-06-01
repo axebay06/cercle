@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
-import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews, useProfiles } from "./useFirestore";
+import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews, useProfiles, useSearchUsers } from "./useFirestore";
 
 const C = {
   bg: "#0d0d15", surface: "#111118", card: "#18182a", cardBorder: "#28283e",
@@ -314,17 +314,17 @@ const CreateScreen = ({ onCreate, onBack }) => {
 };
 
 
-const FriendsScreen = ({ onOpenConv, friends, myUid }) => {
+const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend }) => {
   const previews = useConversationPreviews(myUid, friends.map(f => f.uid));
   const [search, setSearch] = useState("");
+  const [addedUids, setAddedUids] = useState([]);
+  const searchResults = useSearchUsers(search);
 
   const withConv = [...friends]
     .filter(f => previews[f.uid]?.lastMessage)
     .sort((a, b) => (previews[b.uid]?.lastTimestamp?.seconds || 0) - (previews[a.uid]?.lastTimestamp?.seconds || 0));
 
-  const searchResults = search.trim().length > 0
-    ? friends.filter(f => (f.name || "").toLowerCase().includes(search.toLowerCase()))
-    : [];
+  const isSearching = search.trim().length >= 2;
 
   return (
     <div style={{ flex: 1, overflowY: "auto" }}>
@@ -334,22 +334,33 @@ const FriendsScreen = ({ onOpenConv, friends, myUid }) => {
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="🔍 Rechercher un ami..."
+          placeholder="🔍 Rechercher un utilisateur..."
           style={{ ...s.inp, marginTop: 0 }}
         />
       </div>
 
-      {search.trim().length > 0 ? (
+      {isSearching ? (
         <>
-          {searchResults.length === 0 && <div style={{ padding: "12px 16px", fontSize: 12, color: C.textDim }}>Aucun résultat</div>}
-          {searchResults.map(friend => (
-            <div key={friend.uid} onClick={() => { setSearch(""); onOpenConv(friend.uid); }} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer" }}>
-              {friend.photo
-                ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.cardBorder}` }} />
-                : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600 }}>{getInitials(friend.name)}</div>}
-              <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{friend.name || friend.uid}</div>
-            </div>
-          ))}
+          {searchResults.length === 0 && <div style={{ padding: "20px 16px", fontSize: 12, color: C.textDim, textAlign: "center" }}>Aucun utilisateur trouvé</div>}
+          {searchResults.filter(u => u.uid !== myUid).map(u => {
+            const isFriend = friends.some(f => f.uid === u.uid);
+            const justAdded = addedUids.includes(u.uid);
+            return (
+              <div key={u.uid} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}` }}>
+                {u.photo
+                  ? <img src={u.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.cardBorder}` }} />
+                  : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600 }}>{getInitials(u.name)}</div>}
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{u.name}</div>
+                  {u.city && <div style={{ fontSize: 11, color: C.textDim }}>📍 {u.city}</div>}
+                </div>
+                {isFriend || justAdded
+                  ? <button onClick={() => { setSearch(""); onOpenConv(u.uid); }} style={{ background: C.accentDim, color: C.accentLight, border: `0.5px solid #2e2e4e`, borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Message</button>
+                  : <button onClick={() => { onAddFriend(u.uid); setAddedUids(p => [...p, u.uid]); }} style={{ background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, color: "#fff", border: "none", borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>+ Ajouter</button>
+                }
+              </div>
+            );
+          })}
         </>
       ) : (
         <>
@@ -887,7 +898,7 @@ export default function App({ user }) {
         : <>
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
-          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} />}
+          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} onAddFriend={addFriend} />}
           {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}

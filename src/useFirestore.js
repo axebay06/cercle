@@ -236,6 +236,25 @@ export function useConversationPreviews(myUid, friendUids) {
   return previews;
 }
 
+// ─── useSearchUsers ────────────────────────────────────────────
+export function useSearchUsers(query) {
+  const [results, setResults] = useState([]);
+
+  useEffect(() => {
+    if (!query || query.trim().length < 2) { setResults([]); return; }
+    const q = query.trim().toLowerCase();
+    const unsub = onSnapshot(collection(db, "users"), snap => {
+      const found = snap.docs
+        .map(d => ({ uid: d.id, ...d.data() }))
+        .filter(u => (u.name || "").toLowerCase().includes(q));
+      setResults(found);
+    });
+    return unsub;
+  }, [query]);
+
+  return results;
+}
+
 // ─── useGroupChat ───────────────────────────────────────────────
 export function useGroupChat(eventId) {
   const [messages, setMessages] = useState([]);

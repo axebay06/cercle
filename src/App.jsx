@@ -314,43 +314,77 @@ const CreateScreen = ({ onCreate, onBack }) => {
 };
 
 
-const FriendsScreen = ({ onOpenConv, friends, onAddFriend, myUid }) => {
+const FriendsScreen = ({ onOpenConv, friends, myUid }) => {
   const previews = useConversationPreviews(myUid, friends.map(f => f.uid));
+  const [search, setSearch] = useState("");
+
+  const withConv = [...friends]
+    .filter(f => previews[f.uid]?.lastMessage)
+    .sort((a, b) => (previews[b.uid]?.lastTimestamp?.seconds || 0) - (previews[a.uid]?.lastTimestamp?.seconds || 0));
+
+  const searchResults = search.trim().length > 0
+    ? friends.filter(f => (f.name || "").toLowerCase().includes(search.toLowerCase()))
+    : [];
+
   return (
-  <div style={{ flex: 1, overflowY: "auto" }}>
-    <div style={{ ...s.header, justifyContent: "space-between" }}><Logo /><span style={{ fontSize: 11, color: C.textDim }}>Messages</span></div>
-    {friends.length > 0 && <>
-      <div style={s.sectionLabel}>Amis · {friends.length}</div>
-      {[...friends].sort((a, b) => {
-        const ta = previews[a.uid]?.lastTimestamp?.seconds || 0;
-        const tb = previews[b.uid]?.lastTimestamp?.seconds || 0;
-        return tb - ta;
-      }).map(friend => {
-        const preview = previews[friend.uid];
-        const unread = preview?.[`unread_${myUid}`] || 0;
-        const lastMsg = preview?.lastMessage;
-        const lastTime = preview?.lastTime;
-        const isMe = preview?.lastSender === myUid;
-        return (
-          <div key={friend.uid} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer", background: unread > 0 ? "#13132a" : "transparent" }}>
-            <div style={{ position: "relative" }}>
+    <div style={{ flex: 1, overflowY: "auto" }}>
+      <div style={{ ...s.header, justifyContent: "space-between" }}><Logo /><span style={{ fontSize: 11, color: C.textDim }}>Messages</span></div>
+
+      <div style={{ padding: "8px 16px" }}>
+        <input
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="🔍 Rechercher un ami..."
+          style={{ ...s.inp, marginTop: 0 }}
+        />
+      </div>
+
+      {search.trim().length > 0 ? (
+        <>
+          {searchResults.length === 0 && <div style={{ padding: "12px 16px", fontSize: 12, color: C.textDim }}>Aucun résultat</div>}
+          {searchResults.map(friend => (
+            <div key={friend.uid} onClick={() => { setSearch(""); onOpenConv(friend.uid); }} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer" }}>
               {friend.photo
-                ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${unread > 0 ? C.accent : C.cardBorder}` }} />
-                : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600, border: `1.5px solid ${unread > 0 ? C.accent : "transparent"}` }}>{getInitials(friend.name)}</div>}
-              {unread > 0 && <div style={{ position: "absolute", top: -2, right: -2, width: 18, height: 18, borderRadius: "50%", background: C.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{unread > 9 ? "9+" : unread}</div>}
+                ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.cardBorder}` }} />
+                : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600 }}>{getInitials(friend.name)}</div>}
+              <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{friend.name || friend.uid}</div>
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: unread > 0 ? 700 : 600, color: C.text }}>{friend.name || friend.uid}</div>
-              <div style={{ fontSize: 11, color: unread > 0 ? C.accentLight : C.textDim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: unread > 0 ? 600 : 400 }}>
-                {lastMsg ? (isMe ? `Toi : ${lastMsg}` : lastMsg) : "Commencer une conversation"}
+          ))}
+        </>
+      ) : (
+        <>
+          {withConv.length === 0 && (
+            <div style={{ padding: "40px 16px", textAlign: "center" }}>
+              <div style={{ fontSize: 32, marginBottom: 10 }}>💬</div>
+              <div style={{ fontSize: 13, color: C.textMuted }}>Aucune conversation</div>
+              <div style={{ fontSize: 11, color: C.textDim, marginTop: 6 }}>Recherche un ami pour lui écrire</div>
+            </div>
+          )}
+          {withConv.map(friend => {
+            const preview = previews[friend.uid];
+            const unread = preview?.[`unread_${myUid}`] || 0;
+            const isMe = preview?.lastSender === myUid;
+            return (
+              <div key={friend.uid} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer", background: unread > 0 ? "#13132a" : "transparent" }}>
+                <div style={{ position: "relative" }}>
+                  {friend.photo
+                    ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${unread > 0 ? C.accent : C.cardBorder}` }} />
+                    : <div style={{ width: 44, height: 44, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accentDim}, #1a1030)`, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600, border: `1.5px solid ${unread > 0 ? C.accent : "transparent"}` }}>{getInitials(friend.name)}</div>}
+                  {unread > 0 && <div style={{ position: "absolute", top: -2, right: -2, width: 18, height: 18, borderRadius: "50%", background: C.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{unread > 9 ? "9+" : unread}</div>}
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: unread > 0 ? 700 : 600, color: C.text }}>{friend.name || friend.uid}</div>
+                  <div style={{ fontSize: 11, color: unread > 0 ? C.accentLight : C.textDim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: unread > 0 ? 600 : 400 }}>
+                    {isMe ? `Toi : ${preview.lastMessage}` : preview.lastMessage}
+                  </div>
+                </div>
+                <span style={{ fontSize: 10, color: unread > 0 ? C.accent : C.textDim, flexShrink: 0 }}>{preview.lastTime}</span>
               </div>
-            </div>
-            {lastTime && <span style={{ fontSize: 10, color: unread > 0 ? C.accent : C.textDim, flexShrink: 0 }}>{lastTime}</span>}
-          </div>
-        );
-      })}
-    </>}
-  </div>
+            );
+          })}
+        </>
+      )}
+    </div>
   );
 };
 
@@ -362,30 +396,26 @@ const ConversationScreen = ({ friendId, friendName, friendPhoto, onBack, myUid, 
   const send = () => { if (!input.trim()) return; sendMessage(input.trim()); setInput(""); };
 
   return (
-    <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+    <div style={{ flex: 1, display: "flex", flexDirection: "column" }} onClick={() => setSelectedMsg(null)}>
       <div style={s.header}>
         <button onClick={onBack} style={{ background: "none", border: "none", color: C.accent, fontSize: 18, cursor: "pointer" }}>←</button>
         {friendPhoto
           ? <img src={friendPhoto} alt="" style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.accent}` }} />
           : <div style={{ width: 34, height: 34, borderRadius: "50%", background: C.accentDim, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, color: C.accent }}>{getInitials(friendName)}</div>}
-        <div style={{ flex: 1 }} onClick={() => onViewProfile(friendId)}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: C.text, cursor: "pointer" }}>{friendName || friendId}</div>
+        <div style={{ flex: 1, cursor: "pointer" }} onClick={e => { e.stopPropagation(); onViewProfile(friendId); }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{friendName || friendId}</div>
           <div style={{ fontSize: 10, color: C.success }}>● Dans ton cercle</div>
         </div>
-        <button onClick={() => setConfirmDelConv(true)} style={{ background: "none", border: "none", color: C.textDim, fontSize: 16, cursor: "pointer", padding: "4px 8px" }}>🗑</button>
+        {confirmDelConv
+          ? <div style={{ display: "flex", gap: 6 }} onClick={e => e.stopPropagation()}>
+              <button onClick={async () => { await deleteConversation(); onBack(); }} style={{ background: C.danger, color: "#fff", border: "none", borderRadius: 8, padding: "5px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Confirmer</button>
+              <button onClick={() => setConfirmDelConv(false)} style={{ background: C.card, color: C.textMuted, border: `0.5px solid ${C.cardBorder}`, borderRadius: 8, padding: "5px 10px", fontSize: 11, cursor: "pointer" }}>Annuler</button>
+            </div>
+          : <button onClick={e => { e.stopPropagation(); setConfirmDelConv(true); }} style={{ background: "none", border: `0.5px solid ${C.cardBorder}`, borderRadius: 8, color: C.textDim, fontSize: 11, cursor: "pointer", padding: "4px 10px" }}>Supprimer conv.</button>
+        }
       </div>
 
-      {confirmDelConv && (
-        <div style={{ margin: "8px 16px", background: C.dangerDim, border: `0.5px solid #3a2020`, borderRadius: 12, padding: 12 }}>
-          <div style={{ fontSize: 12, color: C.danger, marginBottom: 8 }}>Supprimer toute la conversation ?</div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={async () => { await deleteConversation(); onBack(); }} style={{ flex: 1, background: C.danger, color: "#fff", border: "none", borderRadius: 8, padding: "7px 0", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Supprimer</button>
-            <button onClick={() => setConfirmDelConv(false)} style={{ flex: 1, background: C.card, color: C.textMuted, border: `0.5px solid ${C.cardBorder}`, borderRadius: 8, padding: "7px 0", fontSize: 12, cursor: "pointer" }}>Annuler</button>
-          </div>
-        </div>
-      )}
-
-      <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8, background: C.bg }} onClick={() => setSelectedMsg(null)}>
+      <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 8, background: C.bg }}>
         {messages.length === 0 && <div style={{ textAlign: "center", color: C.textDim, fontSize: 12, marginTop: 60 }}>Début de la conversation 👋</div>}
         {messages.map(msg => {
           const isMe = msg.uid === myUid;
@@ -393,22 +423,23 @@ const ConversationScreen = ({ friendId, friendName, friendPhoto, onBack, myUid, 
           return (
             <div key={msg.id} style={{ display: "flex", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start" }}>
               <div
-                onContextMenu={e => { e.preventDefault(); if (isMe) setSelectedMsg(isSelected ? null : msg.id); }}
                 onClick={e => { e.stopPropagation(); if (isMe) setSelectedMsg(isSelected ? null : msg.id); }}
-                style={{ maxWidth: "75%", padding: "9px 13px", borderRadius: isMe ? "16px 16px 4px 16px" : "16px 16px 16px 4px", background: isMe ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.card, border: isMe ? "none" : `0.5px solid ${C.cardBorder}`, color: isMe ? "#fff" : C.text, fontSize: 13, lineHeight: 1.5, cursor: isMe ? "pointer" : "default", opacity: isSelected ? 0.7 : 1 }}>
+                style={{ maxWidth: "75%", padding: "9px 13px", borderRadius: isMe ? "16px 16px 4px 16px" : "16px 16px 16px 4px", background: isMe ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.card, border: isSelected ? `1.5px solid ${C.danger}` : isMe ? "none" : `0.5px solid ${C.cardBorder}`, color: isMe ? "#fff" : C.text, fontSize: 13, lineHeight: 1.5, cursor: isMe ? "pointer" : "default" }}>
                 {msg.text}
                 <div style={{ fontSize: 9, color: isMe ? "rgba(255,255,255,0.6)" : C.textDim, marginTop: 3, textAlign: "right" }}>{msg.time}</div>
               </div>
               {isSelected && isMe && (
-                <button onClick={() => { deleteMessage(msg.id); setSelectedMsg(null); }} style={{ marginTop: 4, background: C.dangerDim, color: C.danger, border: `0.5px solid #3a2020`, borderRadius: 8, padding: "4px 12px", fontSize: 11, cursor: "pointer" }}>
-                  🗑 Supprimer
+                <button
+                  onClick={e => { e.stopPropagation(); deleteMessage(msg.id); setSelectedMsg(null); }}
+                  style={{ marginTop: 4, background: C.dangerDim, color: C.danger, border: `0.5px solid #3a2020`, borderRadius: 8, padding: "4px 14px", fontSize: 11, cursor: "pointer" }}>
+                  Supprimer
                 </button>
               )}
             </div>
           );
         })}
       </div>
-      <div style={{ padding: "10px 16px 18px", borderTop: `0.5px solid ${C.divider}`, display: "flex", gap: 8 }}>
+      <div style={{ padding: "10px 16px 18px", borderTop: `0.5px solid ${C.divider}`, display: "flex", gap: 8 }} onClick={e => e.stopPropagation()}>
         <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder="Message..." style={{ flex: 1, background: C.card, border: `0.5px solid ${C.cardBorder}`, borderRadius: 22, padding: "9px 16px", fontSize: 13, color: C.text, outline: "none" }} />
         <button onClick={send} style={{ background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, border: "none", borderRadius: "50%", width: 38, height: 38, fontSize: 16, cursor: "pointer", flexShrink: 0 }}>↑</button>
       </div>

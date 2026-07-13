@@ -4,77 +4,77 @@ import { auth } from "./firebase";
 import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews, useProfiles, useSearchUsers } from "./useFirestore";
 
 const THEMES = {
-  actuel: {
-    bg: "#0d0d15", surface: "#111118", card: "#18182a", cardBorder: "#28283e",
-    accent: "#7b6fe8", accentLight: "#8b7ef8", accentDim: "#1e1e40",
-    gradStart: "#7b6fe8", gradEnd: "#a78bfa",
-    text: "#e0dff5", textMuted: "#a0a0c0", textDim: "#5a5a7a",
-    danger: "#c47a6a", dangerDim: "#2a1a1a",
-    success: "#5a9a8a", successDim: "#1a2020",
-    navBg: "#0c0c14", divider: "#1e1e2e",
-    font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
-    headerGrad: "linear-gradient(180deg, #18182a 0%, #111118 100%)",
-    dangerBorder: "#3a2020",
-    inputBg: "#141422",
-    overlay: "rgba(0,0,0,0.7)",
-    cardAlt: "#141422",
+  aqua: {
+    bg: "#050E1A", surface: "#080F1C", card: "#0D1F35", cardBorder: "#1A3A5C",
+    accent: "#00D2FF", accentLight: "#4DEBFF", accentDim: "rgba(0,210,255,0.10)",
+    gradStart: "#00D2FF", gradEnd: "#7B2FFF",
+    text: "#E0F4FF", textMuted: "#7AA8C8", textDim: "#3A6080",
+    danger: "#FF4D6A", dangerDim: "#1A0818",
+    success: "#00E5B0", successDim: "#04181A",
+    navBg: "#050E1A", divider: "#0F2540",
+    font: "'Space Grotesk', sans-serif", fontMono: "'Space Mono', monospace",
+    headerGrad: "linear-gradient(180deg, #0D1F35 0%, #080F1C 100%)",
+    dangerBorder: "#3A1030",
+    inputBg: "#060D18",
+    overlay: "rgba(0,8,20,0.85)",
+    cardAlt: "#060D18",
   },
-  sombre: {
-    bg: "#0D0D15", surface: "#141422", card: "#1C1C2A", cardBorder: "#2A2A3E",
-    accent: "#7C6CF2", accentLight: "#A78BFA", accentDim: "#1E1A3A",
-    gradStart: "#7C6CF2", gradEnd: "#A78BFA",
-    text: "#EDEBFF", textMuted: "#A0A0C0", textDim: "#5A5A7A",
-    danger: "#c47a6a", dangerDim: "#2a1a1a",
-    success: "#5a9a8a", successDim: "#1a2020",
-    navBg: "#0D0D15", divider: "#1E1E2E",
-    font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
-    headerGrad: "linear-gradient(180deg, #1C1C2A 0%, #141422 100%)",
-    dangerBorder: "#3a2020",
-    inputBg: "#111119",
-    overlay: "rgba(0,0,0,0.7)",
-    cardAlt: "#141420",
+  nuit: {
+    bg: "#020810", surface: "#050E1A", card: "#091828", cardBorder: "#142E50",
+    accent: "#00D2FF", accentLight: "#4DEBFF", accentDim: "rgba(0,210,255,0.08)",
+    gradStart: "#00D2FF", gradEnd: "#7B2FFF",
+    text: "#D0EEFF", textMuted: "#6090B0", textDim: "#2A5070",
+    danger: "#FF4D6A", dangerDim: "#150614",
+    success: "#00E5B0", successDim: "#031214",
+    navBg: "#020810", divider: "#0A1E36",
+    font: "'Space Grotesk', sans-serif", fontMono: "'Space Mono', monospace",
+    headerGrad: "linear-gradient(180deg, #091828 0%, #050E1A 100%)",
+    dangerBorder: "#300A28",
+    inputBg: "#030A14",
+    overlay: "rgba(0,4,12,0.90)",
+    cardAlt: "#030A14",
   },
-  noir: {
-    bg: "#000000", surface: "#080808", card: "#111111", cardBorder: "#222222",
-    accent: "#7C6CF2", accentLight: "#A78BFA", accentDim: "#1A1230",
-    gradStart: "#7C6CF2", gradEnd: "#A78BFA",
-    text: "#FFFFFF", textMuted: "#888888", textDim: "#444444",
-    danger: "#e05555", dangerDim: "#1a0808",
-    success: "#5a9a8a", successDim: "#081a14",
-    navBg: "#000000", divider: "#181818",
-    font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
-    headerGrad: "linear-gradient(180deg, #111111 0%, #080808 100%)",
-    dangerBorder: "#3a2020",
-    inputBg: "#080808",
-    overlay: "rgba(0,0,0,0.7)",
-    cardAlt: "#080808",
+  void: {
+    bg: "#000000", surface: "#030508", card: "#060C14", cardBorder: "#0F2030",
+    accent: "#00D2FF", accentLight: "#4DEBFF", accentDim: "rgba(0,210,255,0.08)",
+    gradStart: "#00D2FF", gradEnd: "#7B2FFF",
+    text: "#E8F8FF", textMuted: "#507090", textDim: "#1E3850",
+    danger: "#FF4D6A", dangerDim: "#120410",
+    success: "#00E5B0", successDim: "#020E0C",
+    navBg: "#000000", divider: "#081520",
+    font: "'Space Grotesk', sans-serif", fontMono: "'Space Mono', monospace",
+    headerGrad: "linear-gradient(180deg, #060C14 0%, #030508 100%)",
+    dangerBorder: "#280820",
+    inputBg: "#020406",
+    overlay: "rgba(0,0,0,0.92)",
+    cardAlt: "#020406",
   },
-  blanc: {
-    bg: "#F0F0FA", surface: "#FFFFFF", card: "#F5F4FF", cardBorder: "#E0DEFF",
-    accent: "#7C6CF2", accentLight: "#5B4ED4", accentDim: "#EDE9FF",
-    gradStart: "#7C6CF2", gradEnd: "#A78BFA",
-    text: "#1A1A2E", textMuted: "#5A5A7A", textDim: "#9090B0",
-    danger: "#c04040", dangerDim: "#FFE8E8",
-    success: "#2a8a6a", successDim: "#E0F5EE",
-    navBg: "#FFFFFF", divider: "#E8E8F5",
-    font: "'Inter', sans-serif", fontMono: "'Space Mono', monospace",
-    headerGrad: "linear-gradient(180deg, #F5F4FF 0%, #FFFFFF 100%)",
-    dangerBorder: "#FFB0B0",
-    inputBg: "#EEEEFF",
-    overlay: "rgba(100,80,200,0.15)",
-    cardAlt: "#EEEEFF",
+  aurora: {
+    bg: "#F0F8FF", surface: "#FFFFFF", card: "#EBF7FF", cardBorder: "#B8DEF5",
+    accent: "#0095CC", accentLight: "#006A99", accentDim: "#DCEEFF",
+    gradStart: "#00A8E8", gradEnd: "#6B2FCC",
+    text: "#051525", textMuted: "#3A6080", textDim: "#80A8C0",
+    danger: "#E03050", dangerDim: "#FFE8EC",
+    success: "#008060", successDim: "#E0F5EE",
+    navBg: "#FFFFFF", divider: "#C8E8F8",
+    font: "'Space Grotesk', sans-serif", fontMono: "'Space Mono', monospace",
+    headerGrad: "linear-gradient(180deg, #EBF7FF 0%, #FFFFFF 100%)",
+    dangerBorder: "#F0B0C0",
+    inputBg: "#E0F0FA",
+    overlay: "rgba(5,20,40,0.15)",
+    cardAlt: "#E0F0FA",
   },
 };
 
 const THEME_META = {
-  actuel: { label: "Actuel", preview: ["#111118", "#7b6fe8"] },
-  sombre: { label: "Sombre", preview: ["#141422", "#7C6CF2"] },
-  noir:   { label: "Noir",   preview: ["#000000", "#7C6CF2"] },
-  blanc:  { label: "Blanc",  preview: ["#FFFFFF", "#7C6CF2"] },
+  aqua:   { label: "Aqua",   preview: ["#050E1A", "#00D2FF"] },
+  nuit:   { label: "Nuit",   preview: ["#020810", "#00D2FF"] },
+  void:   { label: "Void",   preview: ["#000000", "#00D2FF"] },
+  aurora: { label: "Aurora", preview: ["#FFFFFF", "#00A8E8"] },
 };
 
 // C et s sont mutables — mis à jour avant chaque render
-let C = { ...THEMES.sombre };
+let C = { ...THEMES.aqua };
 const s = {
   app: {},
   card: {},
@@ -85,7 +85,7 @@ const s = {
 };
 
 function syncTheme(key) {
-  Object.assign(C, THEMES[key] || THEMES.sombre);
+  Object.assign(C, THEMES[key] || THEMES.aqua);
   Object.assign(s.app, { maxWidth: 430, margin: "0 auto", background: C.surface, minHeight: "100vh", display: "flex", flexDirection: "column", fontFamily: C.font, color: C.text });
   Object.assign(s.card, { margin: "8px 12px", borderRadius: 16, background: C.card, border: `0.5px solid ${C.cardBorder}`, padding: 14, cursor: "pointer", transition: "transform 0.15s, box-shadow 0.15s" });
   Object.assign(s.header, { padding: "16px 16px 12px", borderBottom: `0.5px solid ${C.divider}`, display: "flex", alignItems: "center", gap: 8, background: C.bg === "#FFFFFF" ? C.surface : `linear-gradient(180deg, ${C.card} 0%, ${C.surface} 100%)` });
@@ -93,7 +93,7 @@ function syncTheme(key) {
   Object.assign(s.divider, { height: 0.5, background: C.divider, margin: "6px 0" });
   Object.assign(s.inp, { background: C.inputBg, border: `0.5px solid ${C.cardBorder}`, borderRadius: 10, padding: "10px 14px", fontSize: 13, color: C.text, width: "100%", outline: "none", marginTop: 4 });
 }
-syncTheme(typeof localStorage !== "undefined" ? localStorage.getItem("cercle-theme") || "sombre" : "sombre");
+syncTheme(typeof localStorage !== "undefined" ? localStorage.getItem("pipl-theme") || "aqua" : "aqua");
 
 const getInitials = (name) => {
   if (!name) return "?";
@@ -109,7 +109,7 @@ const GradientText = ({ children, size = 20 }) => (
   <span style={{ fontWeight: 700, fontSize: size, letterSpacing: "-0.5px", fontFamily: C.fontMono, background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{children}</span>
 );
 
-const Logo = () => <GradientText size={20}>◎ Cercle</GradientText>;
+const Logo = () => <GradientText size={20}>· PipL</GradientText>;
 
 const Badge = ({ children, color = C.accent, bg = C.accentDim, dot = false }) => (
   <span style={{ fontSize: 10, padding: "3px 8px", borderRadius: 20, background: bg, color, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 500 }}>
@@ -177,7 +177,7 @@ const NotifsPanel = ({ events, myUid, onAccept, onDecline, onClose }) => {
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: C.overlay, backdropFilter: "blur(4px)" }} />
       <div style={{ position: "relative", background: C.surface, borderRadius: "20px 20px 0 0", padding: "20px 16px 32px", maxHeight: "70vh", overflowY: "auto", border: `0.5px solid ${C.cardBorder}` }}>
         <div style={{ width: 36, height: 4, borderRadius: 2, background: C.cardBorder, margin: "0 auto 16px" }} />
-        <div style={{ fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 16 }}>🔔 Notifications</div>
+        <div style={{ fontSize: 16, fontWeight: 600, color: C.text, marginBottom: 16, fontFamily: C.font }}>Notifications</div>
         {pending.length === 0 && <div style={{ textAlign: "center", padding: "20px 0", color: C.textDim, fontSize: 13 }}>Aucune notification pour l'instant</div>}
         {pending.map(({ ev, uid }, i) => (
           <div key={i} style={{ background: C.card, border: `0.5px solid ${C.cardBorder}`, borderRadius: 14, padding: 14, marginBottom: 10 }}>
@@ -295,7 +295,7 @@ const FeedScreen = ({ events, onOpen, profile, myUid, notifCount, onOpenNotifs }
   return (
     <div style={{ flex: 1, overflowY: "auto" }}>
       <div style={{ ...s.header, justifyContent: "space-between" }}>
-        <div><Logo /><div style={{ fontSize: 11, color: C.textDim, marginTop: 2 }}>Bonjour {profile?.name} 👋</div></div>
+        <div><Logo /><div style={{ fontSize: 11, color: C.textDim, marginTop: 2 }}>Salut {profile?.name} 👋</div></div>
         <div onClick={onOpenNotifs} style={{ width: 38, height: 38, borderRadius: "50%", background: C.accentDim, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, cursor: "pointer", position: "relative", border: `0.5px solid ${C.cardBorder}` }}>
           🔔
           {notifCount > 0 && <div style={{ position: "absolute", top: -2, right: -2, width: 16, height: 16, borderRadius: "50%", background: C.danger, fontSize: 9, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{notifCount}</div>}
@@ -401,7 +401,7 @@ const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend }) => {
 
   return (
     <div style={{ flex: 1, overflowY: "auto" }}>
-      <div style={{ ...s.header, justifyContent: "space-between" }}><Logo /><span style={{ fontSize: 11, color: C.textDim }}>Messages</span></div>
+      <div style={{ ...s.header, justifyContent: "space-between" }}><Logo /><span style={{ fontSize: 11, color: C.textDim, fontFamily: C.fontMono }}>messages</span></div>
 
       <div style={{ padding: "8px 16px" }}>
         <input
@@ -596,8 +596,8 @@ const SettingsScreen = ({ onBack, themeKey, onThemeChange }) => (
         {Object.entries(THEME_META).map(([key, meta]) => (
           <button key={key} onClick={() => onThemeChange(key)} style={{ background: meta.preview[0], border: `2px solid ${themeKey === key ? meta.preview[1] : C.cardBorder}`, borderRadius: 16, padding: "16px 12px", cursor: "pointer", display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start", boxShadow: themeKey === key ? `0 0 0 3px ${meta.preview[1]}40` : "none", transition: "all 0.2s" }}>
             <div style={{ width: 28, height: 28, borderRadius: "50%", background: meta.preview[1], boxShadow: `0 2px 8px ${meta.preview[1]}60` }} />
-            <span style={{ fontSize: 12, fontWeight: 700, color: key === "blanc" ? "#1A1A2E" : "#EDEBFF", fontFamily: "'Space Mono', monospace" }}>{meta.label}</span>
-            {themeKey === key && <span style={{ fontSize: 9, color: meta.preview[1], fontFamily: "'Space Mono', monospace" }}>✓ actif</span>}
+            <span style={{ fontSize: 12, fontWeight: 700, color: key === "aurora" ? "#051525" : "#E0F4FF", fontFamily: "'Space Grotesk', sans-serif" }}>{meta.label}</span>
+            {themeKey === key && <span style={{ fontSize: 9, color: meta.preview[1], fontFamily: "'Space Grotesk', sans-serif" }}>✓ actif</span>}
           </button>
         ))}
       </div>
@@ -922,9 +922,9 @@ const EventDetail = ({ ev, onBack, onAction, myUid, onViewProfile, onManage, sho
 };
 
 export default function App({ user }) {
-  const [themeKey, setThemeKey] = useState(() => localStorage.getItem("cercle-theme") || "sombre");
+  const [themeKey, setThemeKey] = useState(() => localStorage.getItem("pipl-theme") || "aqua");
   const handleThemeChange = (key) => {
-    localStorage.setItem("cercle-theme", key);
+    localStorage.setItem("pipl-theme", key);
     syncTheme(key);
     setThemeKey(key);
   };
@@ -1009,7 +1009,7 @@ export default function App({ user }) {
         : <>
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
-          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} onAddFriend={addFriend} />}
+          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} />}
           {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} themeKey={themeKey} onThemeChange={handleThemeChange} onOpenSettings={() => navigate("settings")} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}

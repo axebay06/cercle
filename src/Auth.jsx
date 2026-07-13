@@ -3,8 +3,9 @@ import { signInWithPopup, signInWithPhoneNumber, RecaptchaVerifier } from "fireb
 import { auth, googleProvider } from "./firebase";
 
 const C = {
-  bg: "#0d0d15", accent: "#7b6fe8", accentLight: "#8b7ef8", accentDim: "#1e1e40",
-  text: "#e0dff5", textDim: "#5a5a7a", card: "#18182a", cardBorder: "#28283e", danger: "#c47a6a"
+  bg: "#050E1A", accent: "#00D2FF", accentLight: "#4DEBFF", accentDim: "rgba(0,210,255,0.10)",
+  text: "#E0F4FF", textDim: "#3A6080", card: "#0D1F35", cardBorder: "#1A3A5C", danger: "#FF4D6A",
+  gradStart: "#00D2FF", gradEnd: "#7B2FFF", font: "'Space Grotesk', sans-serif",
 };
 
 export default function Auth() {
@@ -91,33 +92,34 @@ export default function Auth() {
   };
 
   const inp = {
-    background: "#0d0d15", border: `0.5px solid ${C.cardBorder}`,
+    background: "#060D18", border: `0.5px solid ${C.cardBorder}`,
     borderRadius: 10, padding: "11px 14px", fontSize: 14,
-    color: C.text, width: "100%", outline: "none", marginTop: 6
+    color: C.text, width: "100%", outline: "none", marginTop: 6, fontFamily: C.font,
   };
   const btn = (disabled) => ({
-    background: disabled ? "#2a2a40" : C.accent, color: disabled ? C.textDim : "#fff",
+    background: disabled ? "#0D1F35" : `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`,
+    color: disabled ? C.textDim : "#fff",
     border: "none", borderRadius: 10, padding: "11px 20px",
     fontSize: 13, fontWeight: 600, cursor: disabled ? "not-allowed" : "pointer",
-    width: "100%", marginTop: 10
+    width: "100%", marginTop: 10, fontFamily: C.font,
   });
 
   return (
-    <div style={{ background: C.bg, minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", padding: "2rem" }}>
+    <div style={{ background: C.bg, minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: C.font, padding: "2rem" }}>
 
       <div style={{ marginBottom: "2rem", textAlign: "center" }}>
-        <div style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-1px" }}>
-          <span style={{ color: C.accent }}>◎</span> Cercle
+        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-1px", background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+          · PipL
         </div>
-        <div style={{ fontSize: 14, color: C.textDim, marginTop: 8 }}>Sorties entre vrais amis</div>
+        <div style={{ fontSize: 13, color: C.textDim, marginTop: 8 }}>Ton réseau, tes vrais amis</div>
       </div>
 
       <div style={{ background: C.card, border: `0.5px solid ${C.cardBorder}`, borderRadius: 16, padding: "2rem", width: "100%", maxWidth: 340 }}>
 
         {mode === "choice" && <>
-          <div style={{ fontSize: 15, fontWeight: 500, color: C.text, marginBottom: 8, textAlign: "center" }}>Rejoindre Cercle</div>
+          <div style={{ fontSize: 15, fontWeight: 600, color: C.text, marginBottom: 8, textAlign: "center" }}>Rejoindre PipL</div>
           <div style={{ fontSize: 12, color: C.textDim, marginBottom: 20, textAlign: "center", lineHeight: 1.6 }}>
-            Connecte-toi pour accéder à ton cercle.
+            Connecte-toi pour retrouver tes amis.
           </div>
           <button onClick={handleGoogle} style={{ background: "#fff", color: "#333", border: "none", borderRadius: 10, padding: "11px 20px", fontSize: 13, fontWeight: 600, cursor: "pointer", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
             <svg width="18" height="18" viewBox="0 0 48 48">
@@ -135,7 +137,7 @@ export default function Auth() {
             <div style={{ flex: 1, height: 0.5, background: C.cardBorder }} />
           </div>
 
-          <button onClick={goToPhone} style={{ background: C.accentDim, color: C.accentLight, border: `0.5px solid ${C.cardBorder}`, borderRadius: 10, padding: "11px 20px", fontSize: 13, fontWeight: 600, cursor: "pointer", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          <button onClick={goToPhone} style={{ background: C.accentDim, color: C.accentLight, border: `0.5px solid ${C.cardBorder}`, borderRadius: 10, padding: "11px 20px", fontSize: 13, fontWeight: 500, cursor: "pointer", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
             📱 Continuer avec un numéro
           </button>
           {error && <div style={{ fontSize: 11, color: C.danger, marginTop: 10, textAlign: "center" }}>{error}</div>}
@@ -178,7 +180,7 @@ export default function Auth() {
       </div>
 
       <div style={{ marginTop: 24, fontSize: 11, color: C.textDim, textAlign: "center", maxWidth: 280, lineHeight: 1.6 }}>
-        En continuant, tu acceptes que Cercle garde tes données uniquement pour faire fonctionner l'appli.
+        En continuant, tu acceptes que PipL garde tes données uniquement pour faire fonctionner l'appli.
       </div>
     </div>
   );

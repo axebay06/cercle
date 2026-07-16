@@ -264,28 +264,66 @@ export function useSearchUsers(query) {
 }
 
 // ─── useGroupChat ───────────────────────────────────────────────
-export function useGroupChat(eventId) {
+// Groupe de discussion d'un cercle — même stockage que le mobile :
+// conversations/event_{eventId}/messages, avec non-lus par membre.
+export function useGroupChat(eventId, myUid, memberUids) {
   const [messages, setMessages] = useState([]);
+  const convId = eventId ? `event_${eventId}` : null;
 
   useEffect(() => {
-    if (!eventId) return;
-    const unsub = onSnapshot(collection(db, "events", eventId, "messages"), snap => {
+    if (!convId) return;
+    // Marquer comme lu à l'ouverture
+    if (myUid) {
+      setDoc(doc(db, "conversations", convId), { [`unread_${myUid}`]: 0, isGroup: true, eventId }, { merge: true }).catch(() => {});
+    }
+    const unsub = onSnapshot(collection(db, "conversations", convId, "messages"), snap => {
       const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       msgs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
       setMessages(msgs);
     });
     return unsub;
-  }, [eventId]);
+  }, [convId, myUid]);
 
   const sendMessage = async (text, uid, name) => {
-    await addDoc(collection(db, "events", eventId, "messages"), {
+    if (!convId) return;
+    const time = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    await addDoc(collection(db, "conversations", convId, "messages"), {
       text, uid, name,
       createdAt: serverTimestamp(),
-      time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+      time,
     });
+    const updates = {
+      lastMessage: text,
+      lastTime: time,
+      lastAt: Date.now(),
+      lastSender: uid,
+      isGroup: true,
+      eventId,
+      [`unread_${uid}`]: 0,
+    };
+    (memberUids || []).forEach(m => { if (m && m !== uid) updates[`unread_${m}`] = increment(1); });
+    await setDoc(doc(db, "conversations", convId), updates, { merge: true });
   };
 
   return [messages, sendMessage];
+}
+
+// ─── useEventChatPreviews ───────────────────────────────────────
+// Aperçus des groupes de cercle : { [eventId]: { lastMessage, lastAt, unread_xxx } }
+export function useEventChatPreviews(myUid, eventIds) {
+  const [previews, setPreviews] = useState({});
+
+  useEffect(() => {
+    if (!myUid || !eventIds?.length) return;
+    const unsubs = eventIds.map(eid =>
+      onSnapshot(doc(db, "conversations", `event_${eid}`), snap => {
+        if (snap.exists()) setPreviews(prev => ({ ...prev, [eid]: snap.data() }));
+      })
+    );
+    return () => unsubs.forEach(u => u());
+  }, [myUid, eventIds?.join(",")]);
+
+  return previews;
 }
 
 // ─── useFriends ────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
-import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews, useProfiles, useSearchUsers } from "./useFirestore";
+import { useProfile, useEvents, useFriends, useUserProfile, useGroupChat, useDirectMessages, useConversationPreviews, useEventChatPreviews, useProfiles, useSearchUsers } from "./useFirestore";
 
 const THEMES = {
   aqua: {
@@ -387,15 +387,32 @@ const CreateScreen = ({ onCreate, onBack }) => {
 };
 
 
-const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend }) => {
+const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend, events = [], onOpenEvent }) => {
   const previews = useConversationPreviews(myUid, friends.map(f => f.uid));
   const [search, setSearch] = useState("");
   const [addedUids, setAddedUids] = useState([]);
   const searchResults = useSearchUsers(search);
 
-  const withConv = [...friends]
-    .filter(f => previews[f.uid]?.lastMessage)
-    .sort((a, b) => (previews[b.uid]?.lastTimestamp?.seconds || 0) - (previews[a.uid]?.lastTimestamp?.seconds || 0));
+  // Groupes de cercle : apparaissent automatiquement quand le cercle a commencé
+  const GROUP = "#A855F7", GROUP_LIGHT = "#C084FC", GROUP_DIM = "rgba(168,85,247,0.14)";
+  const groupEvents = events.filter(ev =>
+    ev && ev.started && !ev.ended &&
+    (ev.organizer === myUid || (ev.participants || []).includes(myUid))
+  );
+  const groupPreviews = useEventChatPreviews(myUid, groupEvents.map(e => e.id));
+
+  const rows = [
+    ...groupEvents.map(ev => {
+      const preview = groupPreviews[ev.id];
+      return { type: "group", key: `g_${ev.id}`, ev, preview, lastAt: preview?.lastAt || 0, unread: preview?.[`unread_${myUid}`] || 0 };
+    }),
+    ...friends
+      .filter(f => previews[f.uid]?.lastMessage)
+      .map(friend => {
+        const preview = previews[friend.uid];
+        return { type: "friend", key: `f_${friend.uid}`, friend, preview, lastAt: (preview?.lastTimestamp?.seconds || 0) * 1000, unread: preview?.[`unread_${myUid}`] || 0 };
+      }),
+  ].sort((a, b) => b.lastAt - a.lastAt);
 
   const isSearching = search.trim().length >= 2;
 
@@ -437,19 +454,45 @@ const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend }) => {
         </>
       ) : (
         <>
-          {withConv.length === 0 && (
+          {rows.length === 0 && (
             <div style={{ padding: "40px 16px", textAlign: "center" }}>
               <div style={{ fontSize: 32, marginBottom: 10 }}>💬</div>
               <div style={{ fontSize: 13, color: C.textMuted }}>Aucune conversation</div>
               <div style={{ fontSize: 11, color: C.textDim, marginTop: 6 }}>Recherche un ami pour lui écrire</div>
             </div>
           )}
-          {withConv.map(friend => {
-            const preview = previews[friend.uid];
-            const unread = preview?.[`unread_${myUid}`] || 0;
+          {rows.map(row => {
+            const unread = row.unread;
+
+            if (row.type === "group") {
+              const { ev, preview } = row;
+              const isMe = preview?.lastSender === myUid;
+              return (
+                <div key={row.key} onClick={() => onOpenEvent && onOpenEvent(ev)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer", background: unread > 0 ? GROUP_DIM : "transparent" }}>
+                  <div style={{ width: 44, height: 44, borderRadius: 13, background: GROUP_DIM, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, border: `1.5px solid ${unread > 0 ? GROUP : "transparent"}`, flexShrink: 0 }}>
+                    {ev.emoji || "🎉"}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: unread > 0 ? 700 : 600, color: C.text, display: "flex", alignItems: "center", gap: 5 }}>
+                      <span style={{ fontSize: 11, color: GROUP }}>👥</span>
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ev.title}</span>
+                    </div>
+                    <div style={{ fontSize: 11, color: unread > 0 ? GROUP_LIGHT : C.textDim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: unread > 0 ? 600 : 400 }}>
+                      {preview?.lastMessage ? (isMe ? `Toi : ${preview.lastMessage}` : preview.lastMessage) : "Le cercle a commencé — dis bonjour 👋"}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
+                    {preview?.lastTime && <span style={{ fontSize: 10, color: unread > 0 ? GROUP : C.textDim }}>{preview.lastTime}</span>}
+                    {unread > 0 && <div style={{ minWidth: 18, height: 18, borderRadius: 9, background: GROUP, color: "#fff", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{unread > 9 ? "9+" : unread}</div>}
+                  </div>
+                </div>
+              );
+            }
+
+            const { friend, preview } = row;
             const isMe = preview?.lastSender === myUid;
             return (
-              <div key={friend.uid} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer", background: unread > 0 ? C.cardAlt : "transparent" }}>
+              <div key={row.key} onClick={() => onOpenConv(friend.uid)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `0.5px solid ${C.divider}`, cursor: "pointer", background: unread > 0 ? C.cardAlt : "transparent" }}>
                 <div style={{ position: "relative" }}>
                   {friend.photo
                     ? <img src={friend.photo} alt="" style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${unread > 0 ? C.accent : C.cardBorder}` }} />
@@ -694,7 +737,8 @@ const UserProfileScreen = ({ uid, onBack, myUid, onAddFriend, friends, events })
 };
 
 const GroupChat = ({ ev, myUid, profile }) => {
-  const [messages, sendMessage] = useGroupChat(ev.id);
+  const members = [ev.organizer, ...(ev.participants || [])].filter((v, i, a) => v && a.indexOf(v) === i);
+  const [messages, sendMessage] = useGroupChat(ev.id, myUid, members);
   const [input, setInput] = useState("");
   const send = () => {
     if (!input.trim()) return;
@@ -712,7 +756,7 @@ const GroupChat = ({ ev, myUid, profile }) => {
           const isMe = msg.uid === myUid;
           return (
             <div key={msg.id} style={{ display: "flex", justifyContent: isMe ? "flex-end" : "flex-start", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start" }}>
-              {!isMe && <span style={{ fontSize: 9, color: C.textDim, marginBottom: 2, marginLeft: 4 }}>{msg.name}</span>}
+              {!isMe && <span style={{ fontSize: 9, color: "#C084FC", marginBottom: 2, marginLeft: 4 }}>{msg.name || "Membre"}{msg.uid === ev.organizer ? " ★" : ""}</span>}
               <div style={{ maxWidth: "78%", padding: "8px 12px", borderRadius: isMe ? "14px 14px 4px 14px" : "14px 14px 14px 4px", background: isMe ? `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})` : C.card, border: isMe ? "none" : `0.5px solid ${C.cardBorder}`, color: isMe ? "#fff" : C.text, fontSize: 13, lineHeight: 1.5 }}>
                 {msg.text}
                 <div style={{ fontSize: 9, color: isMe ? "rgba(255,255,255,0.6)" : C.textDim, marginTop: 2, textAlign: "right" }}>{msg.time}</div>
@@ -1009,7 +1053,7 @@ export default function App({ user }) {
         : <>
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
-          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} />}
+          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} events={events} onOpenEvent={handleOpen} />}
           {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} themeKey={themeKey} onThemeChange={handleThemeChange} onOpenSettings={() => navigate("settings")} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}

@@ -203,6 +203,8 @@ export function useDirectMessages(myUid, friendUid) {
       lastTime: time,
       lastSender: myUid,
       lastTimestamp: serverTimestamp(),
+      lastAt: Date.now(), // pour le tri côté mobile
+      [`unread_${myUid}`]: 0,
       [`unread_${friendUid}`]: increment(1),
     }, { merge: true });
   };
@@ -210,6 +212,16 @@ export function useDirectMessages(myUid, friendUid) {
   const deleteMessage = async (msgId) => {
     if (!convId) return;
     await deleteDoc(doc(db, "conversations", convId, "messages", msgId));
+    // Recalcule le dernier message pour l'aperçu (messages triés par date croissante)
+    const remaining = messages.filter(m => m.id !== msgId);
+    const last = remaining[remaining.length - 1];
+    await setDoc(doc(db, "conversations", convId), {
+      lastMessage: last?.text || "",
+      lastTime: last?.time || "",
+      lastAt: last?.createdAt?.seconds ? last.createdAt.seconds * 1000 : Date.now(),
+      ...(last?.createdAt ? { lastTimestamp: last.createdAt } : {}),
+      lastSender: last?.uid || "",
+    }, { merge: true });
   };
 
   const deleteConversation = async () => {
@@ -327,8 +339,12 @@ export function useEventChatPreviews(myUid, eventIds) {
 }
 
 // ─── useFriends ────────────────────────────────────────────────
+// Système de demandes d'amis — même modèle que le mobile :
+// friendRequests/{uid} → { pending: [uid…] }
 export function useFriends(user) {
   const [friends, setFriends] = useState([]);
+  const [pendingUids, setPendingUids] = useState([]);
+  const [pendingRequests, setPendingRequests] = useState([]);
 
   useEffect(() => {
     if (!user?.uid) return;
@@ -348,18 +364,49 @@ export function useFriends(user) {
     return unsub;
   }, [user?.uid]);
 
-  const addFriend = async (uid) => {
-    if (!user?.uid || uid === user.uid) return;
-    const ref = doc(db, "friends", user.uid);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) await setDoc(ref, { list: [uid] });
-    else await updateDoc(ref, { list: arrayUnion(uid) });
-    // Relation réciproque
-    const refOther = doc(db, "friends", uid);
-    const snapOther = await getDoc(refOther);
-    if (!snapOther.exists()) await setDoc(refOther, { list: [user.uid] });
-    else await updateDoc(refOther, { list: arrayUnion(user.uid) });
+  // Demandes reçues
+  useEffect(() => {
+    if (!user?.uid) return;
+    const unsub = onSnapshot(doc(db, "friendRequests", user.uid), snap => {
+      setPendingUids(snap.exists() ? (snap.data().pending || []) : []);
+    }, () => setPendingUids([]));
+    return unsub;
+  }, [user?.uid]);
+
+  // Profils des demandeurs
+  useEffect(() => {
+    if (!pendingUids.length) { setPendingRequests([]); return; }
+    Promise.all(
+      pendingUids.map(async uid => {
+        const s = await getDoc(doc(db, "users", uid));
+        return s.exists() ? { uid, ...s.data() } : { uid, name: "Utilisateur", photo: "" };
+      })
+    ).then(setPendingRequests);
+  }, [pendingUids.join(",")]);
+
+  const sendFriendRequest = async (uid) => {
+    if (!user?.uid || !uid || uid === user.uid) return;
+    await setDoc(doc(db, "friendRequests", uid), { pending: arrayUnion(user.uid) }, { merge: true });
   };
 
-  return { friends, addFriend };
+  const acceptFriendRequest = async (fromUid) => {
+    if (!user?.uid || !fromUid) return;
+    for (const [a, b] of [[user.uid, fromUid], [fromUid, user.uid]]) {
+      const ref = doc(db, "friends", a);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) await setDoc(ref, { list: [b] });
+      else await updateDoc(ref, { list: arrayUnion(b) });
+    }
+    await updateDoc(doc(db, "friendRequests", user.uid), { pending: arrayRemove(fromUid) }).catch(() => {});
+    // Fait remonter la nouvelle conversation en haut des listes
+    const convId = [user.uid, fromUid].sort().join("_");
+    await setDoc(doc(db, "conversations", convId), { lastAt: Date.now(), lastMessage: "", lastTime: "" }, { merge: true });
+  };
+
+  const declineFriendRequest = async (fromUid) => {
+    if (!user?.uid || !fromUid) return;
+    await updateDoc(doc(db, "friendRequests", user.uid), { pending: arrayRemove(fromUid) }).catch(() => {});
+  };
+
+  return { friends, pendingRequests, sendFriendRequest, acceptFriendRequest, declineFriendRequest };
 }

@@ -387,7 +387,7 @@ const CreateScreen = ({ onCreate, onBack }) => {
 };
 
 
-const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend, events = [], onOpenEvent }) => {
+const FriendsScreen = ({ onOpenConv, friends, myUid, onSendRequest, pendingRequests = [], onAcceptRequest, onDeclineRequest, events = [], onOpenEvent }) => {
   const previews = useConversationPreviews(myUid, friends.map(f => f.uid));
   const [search, setSearch] = useState("");
   const [addedUids, setAddedUids] = useState([]);
@@ -410,7 +410,8 @@ const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend, events = [], o
       .filter(f => previews[f.uid]?.lastMessage)
       .map(friend => {
         const preview = previews[friend.uid];
-        return { type: "friend", key: `f_${friend.uid}`, friend, preview, lastAt: (preview?.lastTimestamp?.seconds || 0) * 1000, unread: preview?.[`unread_${myUid}`] || 0 };
+        const lastAt = preview?.lastAt || (preview?.lastTimestamp?.seconds || 0) * 1000;
+        return { type: "friend", key: `f_${friend.uid}`, friend, preview, lastAt, unread: preview?.[`unread_${myUid}`] || 0 };
       }),
   ].sort((a, b) => b.lastAt - a.lastAt);
 
@@ -444,9 +445,11 @@ const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend, events = [], o
                   <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{u.name}</div>
                   {u.city && <div style={{ fontSize: 11, color: C.textDim }}>📍 {u.city}</div>}
                 </div>
-                {isFriend || justAdded
+                {isFriend
                   ? <button onClick={() => { setSearch(""); onOpenConv(u.uid); }} style={{ background: C.accentDim, color: C.accentLight, border: `0.5px solid ${C.cardBorder}`, borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Message</button>
-                  : <button onClick={() => { onAddFriend(u.uid); setAddedUids(p => [...p, u.uid]); }} style={{ background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, color: "#fff", border: "none", borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>+ Ajouter</button>
+                  : justAdded
+                  ? <span style={{ color: C.textDim, fontSize: 11, fontWeight: 600, padding: "5px 14px" }}>📨 Envoyée</span>
+                  : <button onClick={() => { onSendRequest(u.uid); setAddedUids(p => [...p, u.uid]); }} style={{ background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, color: "#fff", border: "none", borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>+ Demander</button>
                 }
               </div>
             );
@@ -454,7 +457,27 @@ const FriendsScreen = ({ onOpenConv, friends, myUid, onAddFriend, events = [], o
         </>
       ) : (
         <>
-          {rows.length === 0 && (
+          {pendingRequests.length > 0 && (
+            <>
+              <div style={{ fontSize: 10, fontWeight: 700, color: "#E8A46A", letterSpacing: "0.1em", padding: "10px 16px 4px", textTransform: "uppercase" }}>
+                Demandes d'amis · {pendingRequests.length}
+              </div>
+              {pendingRequests.map(p => (
+                <div key={p.uid} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", borderBottom: `0.5px solid ${C.divider}` }}>
+                  {p.photo
+                    ? <img src={p.photo} alt="" style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover", border: `1.5px solid ${C.cardBorder}` }} />
+                    : <div style={{ width: 40, height: 40, borderRadius: "50%", background: C.accentDim, color: C.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600 }}>{getInitials(p.name)}</div>}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{p.name || "Utilisateur"}</div>
+                    {p.username && <div style={{ fontSize: 11, color: C.textDim }}>@{p.username}</div>}
+                  </div>
+                  <button onClick={() => onAcceptRequest(p.uid)} style={{ background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, color: "#fff", border: "none", borderRadius: 20, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Accepter</button>
+                  <button onClick={() => onDeclineRequest(p.uid)} style={{ background: "transparent", color: C.textDim, border: `0.5px solid ${C.cardBorder}`, borderRadius: 20, padding: "5px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>✕</button>
+                </div>
+              ))}
+            </>
+          )}
+          {rows.length === 0 && pendingRequests.length === 0 && (
             <div style={{ padding: "40px 16px", textAlign: "center" }}>
               <div style={{ fontSize: 32, marginBottom: 10 }}>💬</div>
               <div style={{ fontSize: 13, color: C.textMuted }}>Aucune conversation</div>
@@ -703,8 +726,9 @@ const ProfileScreen = ({ events, profile, onEdit, user, myUid, onOpen, friends, 
   );
 };
 
-const UserProfileScreen = ({ uid, onBack, myUid, onAddFriend, friends, events }) => {
+const UserProfileScreen = ({ uid, onBack, myUid, onSendRequest, friends, events }) => {
   const [userProfile, loading] = useUserProfile(uid);
+  const [requested, setRequested] = useState(false);
   const isFriend = friends.some(f => f.uid === uid);
   const commonEvents = events.filter(e => (e.participants || []).includes(uid) && (e.participants || []).includes(myUid));
   const initials = getInitials(userProfile?.name);
@@ -729,7 +753,10 @@ const UserProfileScreen = ({ uid, onBack, myUid, onAddFriend, friends, events })
         </div>
       </div>
       <div style={{ padding: "0 16px 12px" }}>
-        {uid !== myUid && !isFriend ? <Btn onClick={() => { onAddFriend(uid); onBack(); }} icon="+">Ajouter à mon cercle</Btn> : <Btn variant="ghost" icon="✓">Dans ton cercle</Btn>}
+        {uid === myUid ? null
+          : isFriend ? <Btn variant="ghost" icon="✓">Dans ton cercle</Btn>
+          : requested ? <Btn variant="ghost" icon="📨">Demande envoyée</Btn>
+          : <Btn onClick={() => { onSendRequest(uid); setRequested(true); }} icon="+">Envoyer une demande</Btn>}
       </div>
       {commonEvents.length > 0 && <><div style={s.sectionLabel}>Cercles en commun</div>{commonEvents.map(ev => <div key={ev.id} style={{ margin: "6px 12px", borderRadius: 12, background: C.card, border: `0.5px solid ${C.cardBorder}`, padding: "11px 13px" }}><div style={{ fontSize: 13, fontWeight: 500, color: C.text }}>{ev.title}</div><div style={{ fontSize: 11, color: C.textDim, marginTop: 2 }}>📅 {ev.date || formatDateFR(ev.dateISO)}</div></div>)}</>}
     </div>
@@ -990,7 +1017,7 @@ export default function App({ user }) {
   const [toast, setToast] = useState("");
 
   const [profile, saveProfile] = useProfile(user);
-  const { friends, addFriend } = useFriends(user);
+  const { friends, pendingRequests, sendFriendRequest, acceptFriendRequest, declineFriendRequest } = useFriends(user);
   const { events, createEvent, updateEvent, endEvent, deleteEvent, requestJoin, acceptRequest, declineRequest, addPhoto, sendAnnouncement } = useEvents(user, friends.map(f => f.uid));
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2500); };
@@ -1044,7 +1071,7 @@ export default function App({ user }) {
         : tab === "editprofile"
         ? <EditProfileScreen profile={profile} onSave={saveProfile} onBack={goBack} user={user} />
         : tab === "userprofile" && viewingUid
-        ? <UserProfileScreen uid={viewingUid} onBack={() => { goBack(); setViewingUid(null); }} myUid={user.uid} onAddFriend={addFriend} friends={friends} events={events} />
+        ? <UserProfileScreen uid={viewingUid} onBack={() => { goBack(); setViewingUid(null); }} myUid={user.uid} onSendRequest={sendFriendRequest} friends={friends} events={events} />
         : tab === "detail" && selectedEvent
         ? <EventDetail ev={selectedEvent} onBack={() => { goBack(); setSelected(null); }} onAction={handleAction} myUid={user.uid} onViewProfile={viewProfile} showToast={showToast} profile={profile}
             onManage={ev => { setManagingEv(ev); navigate("manage"); }} />
@@ -1053,7 +1080,7 @@ export default function App({ user }) {
         : <>
           {tab === "feed" && <FeedScreen events={events} onOpen={handleOpen} profile={profile} myUid={user.uid} notifCount={notifCount} onOpenNotifs={() => setShowNotifs(true)} />}
           {tab === "myevents" && <MyEventsScreen events={events} onOpen={handleOpen} myUid={user.uid} />}
-          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onAddFriend={addFriend} myUid={user.uid} events={events} onOpenEvent={handleOpen} />}
+          {tab === "friends" && <FriendsScreen onOpenConv={openConv} friends={friends} onSendRequest={sendFriendRequest} pendingRequests={pendingRequests} onAcceptRequest={async (uid) => { await acceptFriendRequest(uid); showToast("✅ Ami ajouté !"); }} onDeclineRequest={declineFriendRequest} myUid={user.uid} events={events} onOpenEvent={handleOpen} />}
           {tab === "profile" && <ProfileScreen events={events} profile={profile} onEdit={() => navigate("editprofile")} user={user} myUid={user.uid} onOpen={handleOpen} friends={friends} themeKey={themeKey} onThemeChange={handleThemeChange} onOpenSettings={() => navigate("settings")} />}
         </>}
       {!hiddenNav.includes(tab) && <BottomNav tab={tab} setTab={setTab} />}

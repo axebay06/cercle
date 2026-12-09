@@ -109,7 +109,7 @@ const GradientText = ({ children, size = 20 }) => (
   <span style={{ fontWeight: 700, fontSize: size, letterSpacing: "-0.5px", fontFamily: C.fontMono, background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{children}</span>
 );
 
-const Logo = () => <GradientText size={20}>· PipL</GradientText>;
+const Logo = () => <GradientText size={20}>· TooMuch</GradientText>;
 
 const Badge = ({ children, color = C.accent, bg = C.accentDim, dot = false }) => (
   <span style={{ fontSize: 10, padding: "3px 8px", borderRadius: 20, background: bg, color, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 500 }}>

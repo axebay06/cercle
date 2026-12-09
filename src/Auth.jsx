@@ -109,7 +109,7 @@ export default function Auth() {
 
       <div style={{ marginBottom: "2rem", textAlign: "center" }}>
         <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-1px", background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-          · PipL
+          · TooMuch
         </div>
         <div style={{ fontSize: 13, color: C.textDim, marginTop: 8 }}>Ton réseau, tes vrais amis</div>
       </div>
@@ -117,7 +117,7 @@ export default function Auth() {
       <div style={{ background: C.card, border: `0.5px solid ${C.cardBorder}`, borderRadius: 16, padding: "2rem", width: "100%", maxWidth: 340 }}>
 
         {mode === "choice" && <>
-          <div style={{ fontSize: 15, fontWeight: 600, color: C.text, marginBottom: 8, textAlign: "center" }}>Rejoindre PipL</div>
+          <div style={{ fontSize: 15, fontWeight: 600, color: C.text, marginBottom: 8, textAlign: "center" }}>Rejoindre TooMuch</div>
           <div style={{ fontSize: 12, color: C.textDim, marginBottom: 20, textAlign: "center", lineHeight: 1.6 }}>
             Connecte-toi pour retrouver tes amis.
           </div>
@@ -180,7 +180,7 @@ export default function Auth() {
       </div>
 
       <div style={{ marginTop: 24, fontSize: 11, color: C.textDim, textAlign: "center", maxWidth: 280, lineHeight: 1.6 }}>
-        En continuant, tu acceptes que PipL garde tes données uniquement pour faire fonctionner l'appli.
+        En continuant, tu acceptes que TooMuch garde tes données uniquement pour faire fonctionner l'appli.
       </div>
     </div>
   );

@@ -3,9 +3,9 @@ import { signInWithPopup, signInWithPhoneNumber, RecaptchaVerifier } from "fireb
 import { auth, googleProvider } from "./firebase";
 
 const C = {
-  bg: "#050E1A", accent: "#00D2FF", accentLight: "#4DEBFF", accentDim: "rgba(0,210,255,0.10)",
-  text: "#E0F4FF", textDim: "#3A6080", card: "#0D1F35", cardBorder: "#1A3A5C", danger: "#FF4D6A",
-  gradStart: "#00D2FF", gradEnd: "#7B2FFF", font: "'Space Grotesk', sans-serif",
+  bg: "#F2F8FC", accent: "#BA1200", accentLight: "#BA1200", accentDim: "rgba(186,18,0,0.08)",
+  text: "#031927", textDim: "#6C8797", card: "#FFFFFF", cardBorder: "#D9E7F1", danger: "#C62839",
+  gradStart: "#031927", gradEnd: "#031927", font: "'Space Grotesk', sans-serif",
 };
 
 export default function Auth() {
@@ -92,12 +92,12 @@ export default function Auth() {
   };
 
   const inp = {
-    background: "#060D18", border: `0.5px solid ${C.cardBorder}`,
+    background: "#E6F0F7", border: `0.5px solid ${C.cardBorder}`,
     borderRadius: 10, padding: "11px 14px", fontSize: 14,
     color: C.text, width: "100%", outline: "none", marginTop: 6, fontFamily: C.font,
   };
   const btn = (disabled) => ({
-    background: disabled ? "#0D1F35" : `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`,
+    background: disabled ? "#D9E7F1" : C.gradStart,
     color: disabled ? C.textDim : "#fff",
     border: "none", borderRadius: 10, padding: "11px 20px",
     fontSize: 13, fontWeight: 600, cursor: disabled ? "not-allowed" : "pointer",
@@ -108,8 +108,8 @@ export default function Auth() {
     <div style={{ background: C.bg, minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: C.font, padding: "2rem" }}>
 
       <div style={{ marginBottom: "2rem", textAlign: "center" }}>
-        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-1px", background: `linear-gradient(135deg, ${C.gradStart}, ${C.gradEnd})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-          · TooMuch
+        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-1px" }}>
+          <span style={{ color: "#031927" }}>· Too</span><span style={{ color: "#BA1200" }}>Much</span>
         </div>
         <div style={{ fontSize: 13, color: C.textDim, marginTop: 8 }}>Ton réseau, tes vrais amis</div>
       </div>
@@ -121,7 +121,7 @@ export default function Auth() {
           <div style={{ fontSize: 12, color: C.textDim, marginBottom: 20, textAlign: "center", lineHeight: 1.6 }}>
             Connecte-toi pour retrouver tes amis.
           </div>
-          <button onClick={handleGoogle} style={{ background: "#fff", color: "#333", border: "none", borderRadius: 10, padding: "11px 20px", fontSize: 13, fontWeight: 600, cursor: "pointer", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
+          <button onClick={handleGoogle} style={{ background: "#fff", color: "#333", border: "1px solid #D9E7F1", borderRadius: 10, padding: "11px 20px", fontSize: 13, fontWeight: 600, cursor: "pointer", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
             <svg width="18" height="18" viewBox="0 0 48 48">
               <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
               <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>

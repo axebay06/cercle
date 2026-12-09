@@ -1,5 +1,5 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #0d0d15; -webkit-font-smoothing: antialiased; }
+body { background: #F2F8FC; -webkit-font-smoothing: antialiased; }
 input, button { font-family: inherit; }
 ::-webkit-scrollbar { width: 0; }
 @keyframes fadeUp {
